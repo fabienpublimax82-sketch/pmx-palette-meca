@@ -1,6 +1,6 @@
 /* Cache hors ligne de la Palette méca. Changer VERSION a chaque nouvelle version de index.html. */
-var VERSION = "pmx-palette-p1";
-var FILES = ["./", "index.html", "manifest.json", "palette-192.png", "palette-512.png"];
+var VERSION = "pmx-palette-p2";
+var FILES = ["./", "index.html", "manifest.json", "palette-192.png", "palette-512.png", "css/style.css?v=p2", "img/logo.png", "img/logo-blanc.png", "img/fond.jpg"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(VERSION).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
 });

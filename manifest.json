@@ -1,14 +1,15 @@
 {
-  "name": "Palette méca Publimax",
+  "name": "Publimax · Palette méca",
   "short_name": "Palette",
+  "lang": "fr",
   "description": "Couleurs d'usinage TypeEdit de l'atelier Publimax",
-  "id": "./?app=palette-meca",
+  "id": "/pmx-palette-meca/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#00829C",
+  "background_color": "#F3F4F6",
+  "theme_color": "#008099",
   "icons": [
     {
       "src": "palette-192.png",
