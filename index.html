@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p11">
+<link rel="stylesheet" href="css/style.css?v=p12">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
   <h2>Scripts et icônes</h2>
   <p class="lede">Tous les scripts TypeEdit (ShapeScript) du projet, avec leurs icônes. À déposer dans le dossier ShapeScript. Un script qui a un fichier <code>.ps1</code> a besoin de lui dans le même dossier.</p>
   <div class="expc" style="margin-bottom:12px">
-    <div><b>Tout télécharger</b><small>Les 14 fichiers dans un seul .zip. Les 3 icônes se téléchargent plus bas.</small></div>
+    <div><b>Tout télécharger</b><small>Les 6 fichiers dans un seul .zip. Les 3 icônes se téléchargent plus bas.</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="scripts-publimax.zip" download>Scripts (.zip)</a></div>
   </div>
   <div id="scr-list"></div>
@@ -127,11 +127,7 @@
       {g:'En service',t:'REPERES_PERCAGE_V3',d:'Cercles de la sélection : change le diamètre, la couleur (liste déroulante) et pose le repère de centre. Fenêtre PowerShell.',f:['REPERES_PERCAGE_V3.txt','REPERES_PERCAGE_V3.ps1'],e:'Dernière version. Ctrl+Z : un par élément (le « un seul Ctrl+Z » n\u2019est pas obtenu).',i:'icone_reperes_percage.png'},
       {g:'En service',t:'DOUBLONS_REPERAGE',d:'Repère ou supprime les objets superposés (doublons, double trait) et repère les traits aller-retour, jamais supprimés. Au lancement : R = repères (défaut), S = suppression.',f:['DOUBLONS_REPERAGE.txt'],e:'Dernière version.',i:'icone_doublons_reperage.png'},
       {g:'En service',t:'IMPORT_EPS_COULEUR',d:'Importe un EPS CorelDRAW avec ses couleurs. Remplace Fichier > Importer.',f:['IMPORT_EPS_COULEUR.txt','IMPORT_EPS_COULEUR.ps1'],e:'Correction du trait aller-retour non testée. Le réglage test « noir Corel devient violet COMP3 » (128,0,192) est resté actif.'},
-      {g:'À essayer',t:'IMPORT_EPS_PUIS_FAO',d:'Comme IMPORT_EPS_COULEUR, puis sélectionne tout et passe en FAO. Utilise IMPORT_EPS_COULEUR.ps1.',f:['IMPORT_EPS_PUIS_FAO.txt'],e:'Pas de la correction aller-retour : à essayer sur un document de test.'},
-      {g:'Anciennes versions',t:'REPERES_PERCAGE_V2',d:'Fenêtre de saisie texte : couleur par numéro, nom ou r,v,b.',f:['REPERES_PERCAGE_V2.txt'],e:'Remplacée par la V3.'},
-      {g:'Anciennes versions',t:'REPERES_PERCAGE',d:'Première version : diamètre et repère de centre.',f:['REPERES_PERCAGE.txt'],e:'Remplacée.'},
-      {g:'Anciennes versions',t:'REDIM_CERCLES',d:'Redimensionne tous les cercles identiques au cercle sélectionné.',f:['REDIM_CERCLES.txt'],e:'Remplacée par REPERES_PERCAGE.'},
-      {g:'Sondes de diagnostic',t:'SONDE_CMD à SONDE_CMD5',d:'Testent les commandes ShapeScript de TypeEdit V14. À lancer sur un document de test vide.',f:['SONDE_CMD.txt','SONDE_CMD2.txt','SONDE_CMD3.txt','SONDE_CMD4.txt','SONDE_CMD5.txt'],e:'SONDE_CMD5 supprime des objets du document de test. BeginCmd avec CutSelection fait planter TypeEdit.'}
+      {g:'À essayer',t:'IMPORT_EPS_PUIS_FAO',d:'Comme IMPORT_EPS_COULEUR, puis sélectionne tout et passe en FAO. Utilise IMPORT_EPS_COULEUR.ps1.',f:['IMPORT_EPS_PUIS_FAO.txt'],e:'Pas de la correction aller-retour : à essayer sur un document de test.'}
     ];
     var out='',cur='';
     S.forEach(function(x,n){
@@ -542,8 +538,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p11"></script>
+<script src="js/version.js?v=p12"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p11"></script>
+<script src="js/appli.js?v=p12"></script>
 </body>
 </html>

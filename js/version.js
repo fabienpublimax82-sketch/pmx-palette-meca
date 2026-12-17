@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p11';
+var PMX_VERSION = 'p12';
 var PMX_JOURNAL = [
+  { v: 'p12', date: '17/12/2026', texte: 'Scripts : sondes et anciennes versions retirées.' },
   { v: 'p11', date: '17/12/2026', texte: 'Onglet Scripts : tous les scripts TypeEdit et les icônes, en téléchargement et copie.' },
   { v: 'p10', date: '17/12/2026', texte: 'Archive : feuilles modifiables (textes, couleurs, cases), couleurs des presets et des dossiers ajoutées.' },
   { v: 'p9', date: '17/12/2026', texte: 'Archive : les 3 feuilles refaites en numérique, même trame.' },
