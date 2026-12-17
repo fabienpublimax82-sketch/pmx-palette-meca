@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p2">
+<link rel="stylesheet" href="css/style.css?v=p3">
 </head>
 <body>
 
@@ -21,7 +21,9 @@
   <div class="wrap"><div class="head">
     <div class="logos">
       <img class="lc" src="img/logo.png" alt="Publimax"><img class="lb" src="img/logo-blanc.png" alt="">
-      <h1>Palette méca</h1>
+      <div class="titre"><h1>Palette méca</h1>
+        <button class="btn-rond" data-actualiser title="Actualiser (dernière version)" aria-label="Actualiser">⟳</button>
+        <button class="btn-rond" data-appli title="Installer, version, partager, QR code" aria-label="Installer, version, partager">ⓘ</button></div>
     </div>
     <div class="sous"><span>Couleurs d'usinage TypeEdit relevées dans les dossiers de l'atelier.</span><span class="stamp" id="stamp">mise à jour 17/12/2026</span></div>
   </div></div>
@@ -277,13 +279,23 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   $('#todo').innerHTML=items.map(function(it,i){return '<li><input type="checkbox" id="t'+i+'" '+(done['t'+i]?'checked':'')+'><label for="t'+i+'"><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></label></li>'}).join('');
   $('#todo').addEventListener('change',function(e){done[e.target.id]=e.target.checked;try{localStorage.setItem('pm-done',JSON.stringify(done))}catch(err){}});
 
-  /* onglets */
+  /* onglets : une seule section visible à la fois (#nuancier, #dossiers…) */
   var links=document.querySelectorAll('nav.tabs a');
-  var secs=Array.prototype.map.call(links,function(a){return document.getElementById(a.getAttribute('href').slice(1))});
-  function spy(){var y=window.scrollY+80,cur=0;secs.forEach(function(s,i){if(s.offsetTop<=y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
-  window.addEventListener('scroll',spy,{passive:true});spy();
+  var ids=Array.prototype.map.call(links,function(a){return a.getAttribute('href').slice(1)});
+  function montrer(id,haut){
+    if(ids.indexOf(id)<0)id=ids[0];
+    ids.forEach(function(x){document.getElementById(x).classList.toggle('on',x===id)});
+    links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else a.removeAttribute('aria-current')});
+    if(haut)window.scrollTo(0,0);
+  }
+  links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.getAttribute('href').slice(1);
+    try{history.replaceState(null,'','#'+id)}catch(err){}montrer(id,true)})});
+  window.addEventListener('hashchange',function(){montrer(location.hash.slice(1),true)});
+  montrer(location.hash.slice(1),false);
 })();
 </script>
-<script>try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}</script>
+<script src="js/version.js?v=p3"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/appli.js?v=p3"></script>
 </body>
 </html>
