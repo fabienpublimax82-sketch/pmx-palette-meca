@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p6">
+<link rel="stylesheet" href="css/style.css?v=p7">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
   <a href="#noms">Noms des presets</a>
   <a href="#corel">Corel vers méca</a>
   <a href="#trancher">À trancher</a>
+  <a href="#archive">Archive</a>
 </div></div></nav>
 
 <main class="wrap">
@@ -92,6 +93,20 @@
     <div><b>Appliquer à mes modifications</b><small>Marque « à supprimer » les couleurs à supprimer, renomme les « bis » et ajoute les couleurs à créer. Rien n'est perdu : « Annuler » remet tout comme avant. Ensuite, tu corriges au cas par cas dans le nuancier, puis tu exportes.</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="r-apply">Appliquer les recommandations</button><button type="button" class="btn" id="r-revert" hidden>Annuler l'application</button></div>
     <small id="rmsg"></small>
+  </div>
+</section>
+
+<section id="archive">
+  <h2>Archive</h2>
+  <p class="lede">Les feuilles d'origine, rangées telles quelles. Touche une photo pour l'ouvrir en grand.</p>
+  <div class="expc" style="margin-bottom:12px">
+    <div><b>Palette Corel Méca, version imprimable</b><small>État au 17/12/2026 : couleurs de la méca, correspondance Corel vers méca, points à trancher et annotations manuscrites relevées ligne par ligne. Cases à cocher, mise en page A4 (Ctrl+P, couleurs d'arrière-plan activées).</small></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="archive/palette-corel-meca-2026-12-17.html" target="_blank" rel="noopener">Ouvrir et imprimer</a></div>
+  </div>
+  <div class="arcgrid">
+    <figure><a href="archive/photos/feuille-presets-manuscrite.jpg" target="_blank" rel="noopener"><img src="archive/photos/feuille-presets-manuscrite.jpg" alt="Feuille des presets avec notes manuscrites" loading="lazy"></a><figcaption><b>Feuille des presets, notes manuscrites</b><small>NIKITA, perçage Ø4 PVC. Valeurs RVB écrites à la main à côté des presets. Relevé ligne par ligne dans la version imprimable, section 6.</small></figcaption></figure>
+    <figure><a href="archive/photos/feuille-palette-imprimee-10-10.jpg" target="_blank" rel="noopener"><img src="archive/photos/feuille-palette-imprimee-10-10.jpg" alt="Palette Corel Méca imprimée le 10/10" loading="lazy"></a><figcaption><b>Palette Corel Méca, imprimée le 10/10</b><small>Première version papier, cases vides. Celle du 17/12 la remplace, avec les notes en plus.</small></figcaption></figure>
+    <figure><a href="archive/photos/plan-bibliotheque-legende.jpg" target="_blank" rel="noopener"><img src="archive/photos/plan-bibliotheque-legende.jpg" alt="Plan Bibliothèque avec légende des couleurs méca" loading="lazy"></a><figcaption><b>Plan Bibliothèque v S 41/2024, légende</b><small>Exemple de plan atelier : rainure 135° 0-255-255, COMP3 Ø4 128-0-192, PVC10 Ø4 128-128-0, PMMA3 Ø4 255-128-0.</small></figcaption></figure>
   </div>
 </section>
 
@@ -489,8 +504,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p6"></script>
+<script src="js/version.js?v=p7"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p6"></script>
+<script src="js/appli.js?v=p7"></script>
 </body>
 </html>
