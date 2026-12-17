@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p7';
+var PMX_VERSION = 'p8';
 var PMX_JOURNAL = [
+  { v: 'p8', date: '17/12/2026', texte: 'Archive : feuille des presets mise au propre.' },
   { v: 'p7', date: '17/12/2026', texte: 'Onglet Archive : photos des feuilles, palette imprimable avec annotations manuscrites.' },
   { v: 'p6', date: '17/12/2026', texte: 'Onglet Recommandation : action proposée pour chaque couleur, cinq couleurs à créer, application et annulation en un clic.' },
   { v: 'p5', date: '17/12/2026', texte: 'Nom, matière, épaisseur et usinage pré-remplis à partir du nom existant de la couleur.' },
