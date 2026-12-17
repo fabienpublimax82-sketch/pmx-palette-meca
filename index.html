@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p4">
+<link rel="stylesheet" href="css/style.css?v=p5">
 </head>
 <body>
 
@@ -166,6 +166,15 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   function isMod(c){var e=E(c);return !!(e.name||e.mat||e.ep||e.usi||notes[key(c)])}
   function isGone(c){return !!E(c).del}
   function dispName(c){var e=E(c);return e.name||(c.named?c.names.join(' · '):'Sans nom')}
+  function defName(c){var b='';c.names.forEach(function(n){if(n.length>b.length)b=n});return b}
+  function parsed(c){
+    var n=defName(c),r={name:n,mat:'',ep:'',usi:''},m;
+    if(!n)return r;
+    m=n.match(/^(DEC|RAI|CHA|FEU|POI|PER|EMB)\b/);if(m)r.usi=m[1];
+    m=n.match(/\b(PVC|PMMA|COMP|PETG|ALU|ACM)\s?(\d+(?:[.,]\d+)?)?/);if(m){r.mat=m[1];if(m[2])r.ep=m[2]}
+    return r;
+  }
+  function eff(c,f){var e=E(c);return e[f]||parsed(c)[f]||''}
   function setEd(c,f,v){var k=key(c);var e=ed[k]||(ed[k]={});if(v)e[f]=v;else delete e[f];if(!Object.keys(e).length)delete ed[k];saveEd()}
 
   /* tuiles */
@@ -220,10 +229,10 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
         '<span class="use"><i><u style="width:'+pct+'%"></u></i><span>'+c.n+'/'+total+'</span></span></button>'+
         '<div class="det"><h3>Dossiers qui l\'utilisent ('+c.n+')</h3><ul class="files">'+c.files.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
         '<div class="fields">'+
-        '<label>Nom<input type="text" data-f="name" data-k="'+k+'" value="'+esc(E(c).name||'')+'" placeholder="ex. DEC PVC10 Ø4"></label>'+
-        '<label>Matière<input type="text" data-f="mat" data-k="'+k+'" list="dl-mat" value="'+esc(E(c).mat||'')+'" placeholder="PVC, PMMA…"></label>'+
-        '<label>Épaisseur (mm)<input type="text" data-f="ep" data-k="'+k+'" inputmode="decimal" value="'+esc(E(c).ep||'')+'" placeholder="ex. 10"></label>'+
-        '<label>Usinage<select data-f="usi" data-k="'+k+'">'+USI.map(function(u){return '<option value="'+esc(u[0])+'"'+((E(c).usi||'')===u[0]?' selected':'')+'>'+esc(u[1])+'</option>'}).join('')+'</select></label>'+
+        '<label>Nom<input type="text" data-f="name" data-k="'+k+'" value="'+esc(eff(c,'name'))+'" placeholder="ex. DEC PVC10 Ø4"></label>'+
+        '<label>Matière<input type="text" data-f="mat" data-k="'+k+'" list="dl-mat" value="'+esc(eff(c,'mat'))+'" placeholder="PVC, PMMA…"></label>'+
+        '<label>Épaisseur (mm)<input type="text" data-f="ep" data-k="'+k+'" inputmode="decimal" value="'+esc(eff(c,'ep'))+'" placeholder="ex. 10"></label>'+
+        '<label>Usinage<select data-f="usi" data-k="'+k+'">'+USI.map(function(u){return '<option value="'+esc(u[0])+'"'+(eff(c,'usi')===u[0]?' selected':'')+'>'+esc(u[1])+'</option>'}).join('')+'</select></label>'+
         '<label class="wide">Note<input type="text" data-f="note" data-k="'+k+'" value="'+esc(notes[k]||'')+'" placeholder="Ce que fait cette couleur"></label>'+
         '<label class="chk"><input type="checkbox" data-f="del" data-k="'+k+'"'+(isGone(c)?' checked':'')+'> À supprimer de la palette</label>'+
         '</div><div class="tools"><button type="button" class="btn" data-copy="'+k+'">Copier RVB</button></div></div></div>';
@@ -271,7 +280,7 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
 
   /* export */
   function q(v){v=String(v==null?'':v);return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-  function exportName(c){var e=E(c);return e.name||(c.named?c.names[0]:'')}
+  function exportName(c){return eff(c,'name')}
   function sortedAll(){return colors.slice().sort(function(a,b){return b.n-a.n||hue(a)-hue(b)})}
   function updateExp(){
     var m=colors.filter(isMod).length,g=colors.filter(isGone).length;
@@ -279,7 +288,7 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   }
   function csvText(){
     var head=['Statut','Nom','R','V','B','Hex','Matière','Épaisseur','Usinage','Note','Nb dossiers','Noms trouvés dans les fichiers'];
-    var rows=sortedAll().map(function(c){var e=E(c);return [isGone(c)?'À supprimer':'Garder',exportName(c),c.rgb[0],c.rgb[1],c.rgb[2],hex(c),e.mat||'',e.ep||'',e.usi||'',notes[key(c)]||'',c.n,c.names.join(' | ')]});
+    var rows=sortedAll().map(function(c){var e=E(c);return [isGone(c)?'À supprimer':'Garder',exportName(c),c.rgb[0],c.rgb[1],c.rgb[2],hex(c),eff(c,'mat'),eff(c,'ep'),eff(c,'usi'),notes[key(c)]||'',c.n,c.names.join(' | ')]});
     return '\ufeff'+[head].concat(rows).map(function(r){return r.map(q).join(';')}).join('\r\n')+'\r\n';
   }
   function xesc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -388,8 +397,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p4"></script>
+<script src="js/version.js?v=p5"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p4"></script>
+<script src="js/appli.js?v=p5"></script>
 </body>
 </html>
