@@ -236,3 +236,11 @@ footer { padding-block: 20px 40px; color: var(--mute); font-size: 13px; }
 .expc .btn { align-self: flex-start; }
 #expout { width: 100%; min-height: 140px; font: 500 12px/1.4 var(--f-mono); padding: 10px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--panel); color: var(--fg); }
 @media print { .fields, .expgrid, #expout { display: none !important; } }
+
+/* p6 · recommandation */
+.rsub { margin: 18px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--acc-f); }
+#rtable td, #rtable th { vertical-align: middle; }
+#rtable .why { color: var(--mute); font-size: 13px; min-width: 220px; }
+.act { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: var(--acc-p); color: var(--acc-f); }
+.act.bis, .act.identifier, .act.verifier { background: var(--warn-bg); color: var(--warn); }
+.act.supprimer { background: transparent; border: 1px solid var(--bad); color: var(--bad); }

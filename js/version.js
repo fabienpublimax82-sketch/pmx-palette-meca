@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p5';
+var PMX_VERSION = 'p6';
 var PMX_JOURNAL = [
+  { v: 'p6', date: '17/12/2026', texte: 'Onglet Recommandation : action proposée pour chaque couleur, cinq couleurs à créer, application et annulation en un clic.' },
   { v: 'p5', date: '17/12/2026', texte: 'Nom, matière, épaisseur et usinage pré-remplis à partir du nom existant de la couleur.' },
   { v: 'p4', date: '17/12/2026', texte: 'Mode édition (nom, matière, épaisseur, usinage, à supprimer), export du tableau (CSV) et de la palette Corel (XML), sauvegarde des modifications.' },
   { v: 'p3', date: '17/12/2026', texte: 'Une section par onglet. Menu ⓘ (installer, version, partager, QR code) et bouton ⟳ Actualiser, comme le hub.' },
