@@ -1,0 +1,344 @@
+' REPERES_PERCAGE : cercles de la selection -> change le diametre, pose le repere de centre, choisit la couleur.
+'  1. selectionne ce que tu veux (une zone, un lot, tout) puis lance le script ;
+'  2. la fenetre liste les tailles de cercles trouvees (avec leur nombre) ;
+'  3. change le diametre des tailles voulues (laisse la valeur pour celles qui ne changent pas) ;
+'  4. option : pose un repere de centre (marqueur de percage) au centre de chaque cercle.
+' Unites internes de TypeEdit : metres. Fenetre en mm.
+' A ESSAYER d'abord sur un document de test (2 ou 3 cercles de tailles differentes).
+
+Const TOL = 0.00002
+Const MAXTAILLES = 12
+Dim sep
+sep = Mid(FormatNumber(1.1, 1), 2, 1)
+Dim diag
+
+Function ToDbl(s)
+  Dim t
+  t = Replace(Replace(Trim(s), " ", ""), Chr(160), "")
+  ToDbl = CDbl(Replace(Replace(t, ".", sep), ",", sep))
+End Function
+
+' 4,200 -> "4,2"  (sans zeros inutiles)
+Function Mm(v)
+  Dim s
+  s = FormatNumber(v * 1000, 3, -1, 0, 0)
+  If InStr(s, sep) > 0 Then
+    Do While Right(s, 1) = "0"
+      s = Left(s, Len(s) - 1)
+    Loop
+    If Right(s, 1) = sep Then s = Left(s, Len(s) - 1)
+  End If
+  Mm = s
+End Function
+
+' Couleur "r,v,b" -> r, g, b ; renvoie False si vide ou illisible
+Function LireRVB(txt, r, g, b)
+  Dim t, p
+  LireRVB = False
+  t = Replace(Replace(Replace(Trim(txt), ";", " "), ",", " "), Chr(160), " ")
+  Do While InStr(t, "  ") > 0
+    t = Replace(t, "  ", " ")
+  Loop
+  If Len(t) = 0 Then Exit Function
+  p = Split(t, " ")
+  If UBound(p) <> 2 Then Exit Function
+  On Error Resume Next
+  r = CLng(p(0)) : g = CLng(p(1)) : b = CLng(p(2))
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  On Error GoTo 0
+  If r < 0 Or r > 255 Or g < 0 Or g > 255 Or b < 0 Or b > 255 Then Exit Function
+  LireRVB = True
+End Function
+
+' Palette meca : numero -> r,g,b (0 = numero inconnu)
+Function PalMeca(n, r, g, b)
+  PalMeca = True
+  Select Case n
+    Case 1 : r = 152 : g = 255 : b = 255
+    Case 2 : r = 178 : g = 230 : b = 230
+    Case 3 : r = 128 : g = 128 : b = 0
+    Case 4 : r = 126 : g = 178 : b = 178
+    Case 5 : r = 100 : g = 152 : b = 152
+    Case 6 : r = 255 : g = 128 : b = 0
+    Case 7 : r = 230 : g = 200 : b = 100
+    Case 8 : r = 255 : g = 204 : b = 0
+    Case 9 : r = 230 : g = 178 : b = 74
+    Case 10 : r = 128 : g = 0 : b = 192
+    Case 11 : r = 0 : g = 255 : b = 255
+    Case 12 : r = 192 : g = 192 : b = 192
+    Case 13 : r = 255 : g = 255 : b = 0
+    Case Else : PalMeca = False
+  End Select
+End Function
+
+' Saisie couleur : un numero de la palette (1 a 13) OU r,v,b ; vide = pas de couleur
+Function LireCouleur(txt, r, g, b)
+  Dim t
+  t = Trim(txt)
+  LireCouleur = False
+  If Len(t) = 0 Then Exit Function
+  If IsNumeric(t) And InStr(t, ",") = 0 And InStr(t, ".") = 0 And InStr(t, " ") = 0 Then
+    LireCouleur = PalMeca(CLng(t), r, g, b)
+  Else
+    LireCouleur = LireRVB(t, r, g, b)
+  End If
+End Function
+
+' Longueur totale des contours d'une zone (-1 si illisible)
+Function Perimetre(zz)
+  Dim i, j, nbc, nbk, crb, L
+  Perimetre = -1
+  On Error Resume Next
+  Err.Clear
+  nbc = zz.GetNbCourbe()
+  If Err.Number <> 0 Then
+    Err.Clear
+    nbc = 1
+  End If
+  L = 0
+  For i = 0 To nbc - 1
+    Set crb = zz.GetCourbe(i)
+    If Err.Number <> 0 Then Exit Function
+    nbk = crb.GetNbContour()
+    If Err.Number <> 0 Then
+      Err.Clear
+      nbk = 1
+    End If
+    For j = 0 To nbk - 1
+      L = L + crb.GetContour(j).Length
+      If Err.Number <> 0 Then Exit Function
+    Next
+  Next
+  Perimetre = L
+End Function
+
+' Vrai si la zone est un cercle ; renvoie son diametre dans d
+Function EstCercle(zz, d)
+  Dim w, h, L
+  EstCercle = False
+  On Error Resume Next
+  Err.Clear
+  w = zz.GetPtMaxX() - zz.GetPtMinX()
+  h = zz.GetPtMaxY() - zz.GetPtMinY()
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  On Error GoTo 0
+  If w <= 0 Then Exit Function
+  If Abs(w - h) > TOL Then Exit Function
+  L = Perimetre(zz)
+  If L >= 0 Then
+    If Abs(L - 3.14159265358979 * w) > 0.01 * L Then Exit Function
+  End If
+  d = w
+  EstCercle = True
+End Function
+
+Sub TraceCercle(crb, cx, cy, r)
+  crb.MoveTo cx + r, cy, 0.0
+  crb.ArcTTo cx, cy + r, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx - r, cy, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx, cy - r, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx + r, cy, 0.0, cx, cy, 0.0
+  crb.Close
+End Sub
+
+Sub Main()
+  Dim doc, lay, sel, n, i, k, j, zz, d
+  Dim zs(), ds(), nc, autres
+  Dim tail(), nb(), nt, trouve, tmp
+  Dim gi()
+  Dim sortie, rep, dnew, nbMod, nbMark, nbErr, errTxt
+  Dim marq, colM, rM, gM, bM, hasM
+  Dim cr(), cg(), cb(), ch(), tx
+  Dim cx(), cy(), nz, nc2, zm, mk
+
+  Set doc = GetDocument()
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+  If n < 1 Then
+    ShowValue "Selection vide : selectionne d'abord les objets, puis relance le script."
+    Exit Sub
+  End If
+
+  ' 1. tri : cercles / autres
+  ReDim zs(n) : ReDim ds(n)
+  nc = 0 : autres = 0
+  For i = 0 To n - 1
+    Set zz = sel.GetZone(i)
+    If Not zz Is Nothing Then
+      If EstCercle(zz, d) Then
+        Set zs(nc) = zz
+        ds(nc) = d
+        nc = nc + 1
+      Else
+        autres = autres + 1
+      End If
+    End If
+  Next
+  If nc = 0 Then
+    ShowValue "Aucun cercle dans la selection (" & n & " objet(s) vu(s))."
+    Exit Sub
+  End If
+
+  ' 2. tailles distinctes
+  ReDim tail(nc) : ReDim nb(nc)
+  nt = 0
+  For i = 0 To nc - 1
+    trouve = False
+    For k = 0 To nt - 1
+      If Abs(ds(i) - tail(k)) <= TOL Then
+        nb(k) = nb(k) + 1
+        trouve = True
+        Exit For
+      End If
+    Next
+    If Not trouve Then
+      tail(nt) = ds(i)
+      nb(nt) = 1
+      nt = nt + 1
+    End If
+  Next
+  If nt > MAXTAILLES Then
+    ShowValue nt & " tailles de cercles differentes dans la selection (maximum " & MAXTAILLES & "). Reduis la selection."
+    Exit Sub
+  End If
+  ' tri croissant
+  For i = 0 To nt - 2
+    For k = 0 To nt - 2 - i
+      If tail(k) > tail(k + 1) Then
+        tmp = tail(k) : tail(k) = tail(k + 1) : tail(k + 1) = tmp
+        tmp = nb(k) : nb(k) = nb(k + 1) : nb(k + 1) = tmp
+      End If
+    Next
+  Next
+  ReDim gi(nc)
+  For i = 0 To nc - 1
+    For k = 0 To nt - 1
+      If Abs(ds(i) - tail(k)) <= TOL Then gi(i) = k : Exit For
+    Next
+  Next
+
+  ' 3. fenetre
+  WndScriptApi.AddEdit "l1", "COULEURS: 1 PVC3 2 PVC5 3 PVC10", "-"
+  WndScriptApi.AddEdit "l2", "4 PVC19 5 PVC30 6 PMMA3 7 PMMA5", "-"
+  WndScriptApi.AddEdit "l3", "8 PMMA15 9 PMMA30 10 COMP3", "-"
+  WndScriptApi.AddEdit "l4", "11 Rainurage 12 Textes 13 Chutes", "-"
+  For k = 0 To nt - 1
+    WndScriptApi.AddEdit "d" & k, "D " & Mm(tail(k)) & " (" & nb(k) & ") -> nouveau D", Mm(tail(k))
+    WndScriptApi.AddEdit "c" & k, "   couleur (n, vide = inchangee)", ""
+  Next
+  WndScriptApi.SetBoxSize 700, 80 + 32 * (2 * nt + 4)
+  sortie = WndScriptApi.DoModalDynamic("Reperes de percage : " & nc & " cercle(s) dans la selection")
+  If sortie <> "IDOK" Then
+    WndScriptApi.CleanListEdit
+    Exit Sub
+  End If
+
+  Dim nd(), chg()
+  ReDim nd(nt) : ReDim chg(nt)
+  ReDim cr(nt) : ReDim cg(nt) : ReDim cb(nt) : ReDim ch(nt)
+  On Error Resume Next
+  For k = 0 To nt - 1
+    rep = WndScriptApi.GetValueEdit("d" & k)
+    Err.Clear
+    dnew = ToDbl(rep) / 1000.0
+    If Err.Number <> 0 Or dnew <= 0 Then
+      Err.Clear
+      WndScriptApi.CleanListEdit
+      ShowValue "Valeur invalide pour D " & Mm(tail(k)) & " : " & rep & vbCrLf & "Rien n'a ete modifie."
+      Exit Sub
+    End If
+    nd(k) = dnew
+    chg(k) = (Abs(dnew - tail(k)) > 0.0000005)
+    tx = WndScriptApi.GetValueEdit("c" & k)
+    Err.Clear
+    ch(k) = LireCouleur(tx, cr(k), cg(k), cb(k))
+    If Len(Trim(tx)) > 0 And Not ch(k) Then
+      WndScriptApi.CleanListEdit
+      ShowValue "Couleur invalide pour D " & Mm(tail(k)) & " : " & tx & vbCrLf & "Rien n'a ete modifie."
+      Exit Sub
+    End If
+  Next
+  Err.Clear
+  On Error GoTo 0
+  WndScriptApi.CleanListEdit
+  marq = True
+  hasM = False
+
+  ' centres relus AVANT tout remplacement
+  ReDim cx(nc) : ReDim cy(nc)
+  For i = 0 To nc - 1
+    cx(i) = (zs(i).GetPtMinX() + zs(i).GetPtMaxX()) / 2
+    cy(i) = (zs(i).GetPtMinY() + zs(i).GetPtMaxY()) / 2
+  Next
+
+  Set lay = doc.GetCurrentLayer()
+  nbMod = 0 : nbMark = 0 : nbErr = 0 : errTxt = ""
+
+  ' 4. redimensionnement (remplacement, comme REDIM_CERCLES)
+  For i = 0 To nc - 1
+    If chg(gi(i)) Then
+      On Error Resume Next
+      Err.Clear
+      Set nz = lay.CreateZoneNoAdd()
+      Set nc2 = nz.CreateCourbe()
+      TraceCercle nc2, cx(i), cy(i), nd(gi(i)) / 2
+      lay.ReplaceUndoable zs(i), nz, 0
+      If Err.Number <> 0 Then
+        nbErr = nbErr + 1
+        If Len(errTxt) = 0 Then errTxt = "remplacement : " & Err.Description
+        Err.Clear
+      Else
+        If ch(gi(i)) Then nz.SetColor cr(gi(i)), cg(gi(i)), cb(gi(i))
+        Err.Clear
+        nbMod = nbMod + 1
+      End If
+      On Error GoTo 0
+    ElseIf ch(gi(i)) Then
+      On Error Resume Next
+      zs(i).SetColor cr(gi(i)), cg(gi(i)), cb(gi(i))
+      Err.Clear
+      On Error GoTo 0
+    End If
+  Next
+
+  ' 5. reperes de centre (marqueurs), une seule commande annulable
+  If marq Then
+    doc.BeginCmd "Reperes de centre"
+    For i = 0 To nc - 1
+      On Error Resume Next
+      Err.Clear
+      Set zm = lay.CreateZoneNoAdd()
+      Set mk = zm.CreateMarker()
+      mk.SetPos cx(i), cy(i), 0.0
+      doc.CmdAdd lay, zm
+      If Err.Number <> 0 Then
+        nbErr = nbErr + 1
+        If Len(errTxt) = 0 Then errTxt = "repere : " & Err.Description
+        Err.Clear
+      Else
+        If hasM Then zm.SetColor rM, gM, bM
+        Err.Clear
+        nbMark = nbMark + 1
+      End If
+      On Error GoTo 0
+    Next
+    doc.EndCmd
+  End If
+  doc.UpdateLayers
+
+  rep = nc & " cercle(s) dans la selection (" & nt & " taille(s)), " & autres & " autre(s) objet(s) ignore(s)." & vbCrLf
+  rep = rep & nbMod & " cercle(s) redimensionne(s)." & vbCrLf
+  If marq Then rep = rep & nbMark & " repere(s) de centre pose(s)." & vbCrLf
+  rep = rep & nbErr & " erreur(s)."
+  If Len(errTxt) > 0 Then rep = rep & vbCrLf & "Premiere erreur : " & errTxt
+  rep = rep & vbCrLf & "Verifie la couleur des cercles (si non precisee, elle peut etre perdue)."
+  ShowValue rep
+End Sub
+
+Main

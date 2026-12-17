@@ -1,0 +1,302 @@
+' SONDE_CMD2 : sonde des commandes ShapeScript (TypeEdit V14), version 2.
+' A LANCER SUR UN DOCUMENT DE TEST. Le script AJOUTE des cercles de test.
+' Il demande quelle PARTIE lancer. Lance-les UNE PAR UNE, dans l'ordre 1, 2, 3, 4, 5 :
+'   1 = lecture des reperes, des objets, de la couleur
+'   2 = CmdRemplace dans un groupe annulable
+'   3 = ReplaceUndoable dans un groupe annulable
+'   4 = suppression d'un objet
+'   5 = liste des objets du document
+' Le journal est ecrit apres CHAQUE test : SONDE_CMD2_RESULTAT.txt dans le dossier ShapeScript.
+' Si TypeEdit affiche une erreur : clique OK, puis envoie-moi le journal.
+' La derniere ligne "TEST" du journal dit quelle commande a plante.
+' Apres les parties 2, 3 et 4 : Ctrl+Z un par un jusqu'a ce que la partie soit annulee, et compte.
+' Unites internes : metres.
+
+Dim gDoc, gLay, gSel, gZa, gZm, gMk, gN1, gN2, gRes
+Dim gChemin, gNbOk, gNbAbs, gNbPres
+gNbOk = 0 : gNbAbs = 0 : gNbPres = 0
+
+' Ecrit une ligne dans le journal tout de suite (le fichier est ferme a chaque fois)
+Sub SLn(s)
+  Dim fso, f
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set f = fso.OpenTextFile(gChemin, 8, True)
+  f.WriteLine s
+  f.Close
+  Err.Clear
+End Sub
+
+Function SValeur(x)
+  On Error Resume Next
+  SValeur = "?"
+  If IsObject(x) Then
+    SValeur = "objet " & TypeName(x)
+  ElseIf IsArray(x) Then
+    SValeur = "tableau"
+  Else
+    SValeur = CStr(x)
+  End If
+  Err.Clear
+End Function
+
+' Essaie une expression (lecture). 438 = la commande n'existe pas.
+Function SEssai(nom, expr)
+  Dim n1, d1, n2, d2
+  SEssai = False
+  SLn "TEST    " & nom
+  On Error Resume Next
+  Set gRes = Nothing
+  Err.Clear
+  ExecuteGlobal "Set gRes = " & expr
+  n1 = Err.Number : d1 = Err.Description
+  If n1 = 0 Then
+    SLn "   -> OK : " & SValeur(gRes)
+    gNbOk = gNbOk + 1
+    SEssai = True
+    Exit Function
+  End If
+  Err.Clear
+  gRes = Empty
+  ExecuteGlobal "gRes = " & expr
+  n2 = Err.Number : d2 = Err.Description
+  If n2 = 0 Then
+    SLn "   -> OK : " & SValeur(gRes)
+    gNbOk = gNbOk + 1
+    SEssai = True
+    Exit Function
+  End If
+  Err.Clear
+  If n1 = 438 And n2 = 438 Then
+    SLn "   -> ABSENT"
+    gNbAbs = gNbAbs + 1
+  Else
+    SLn "   -> PRESENT, erreur " & n1 & "/" & n2 & " : " & d2
+    gNbPres = gNbPres + 1
+  End If
+End Function
+
+' Essaie une instruction (action). 438 = la commande n'existe pas.
+Function SEssaiCmd(nom, code)
+  Dim n, d
+  SEssaiCmd = False
+  SLn "TEST    " & nom
+  On Error Resume Next
+  Err.Clear
+  ExecuteGlobal code
+  n = Err.Number : d = Err.Description
+  Err.Clear
+  If n = 0 Then
+    SLn "   -> OK"
+    gNbOk = gNbOk + 1
+    SEssaiCmd = True
+  ElseIf n = 438 Then
+    SLn "   -> ABSENT"
+    gNbAbs = gNbAbs + 1
+  Else
+    SLn "   -> PRESENT, erreur " & n & " : " & d
+    gNbPres = gNbPres + 1
+  End If
+End Function
+
+Sub TraceCercle(crb, cx, cy, r)
+  crb.MoveTo cx + r, cy, 0.0
+  crb.ArcTTo cx, cy + r, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx - r, cy, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx, cy - r, 0.0, cx, cy, 0.0
+  crb.ArcTTo cx + r, cy, 0.0, cx, cy, 0.0
+  crb.Close
+End Sub
+
+Function NouveauCercle(cx, cy, r)
+  Dim z, c
+  Set z = gLay.CreateZoneNoAdd()
+  Set c = z.CreateCourbe()
+  TraceCercle c, cx, cy, r
+  Set NouveauCercle = z
+End Function
+
+' Cree un cercle rouge de 10 mm (gZa), avec ou sans repere au centre
+Function CreerTest(cx, cy, avecRepere)
+  CreerTest = False
+  SLn "TEST    creation d'un cercle rouge 10 mm (BeginCmd SONDE creation)"
+  On Error Resume Next
+  Err.Clear
+  gDoc.BeginCmd "SONDE creation"
+  Set gZa = NouveauCercle(cx, cy, 0.005)
+  gDoc.CmdAdd gLay, gZa
+  gZa.SetColor 255, 0, 0
+  If avecRepere Then
+    Set gZm = gLay.CreateZoneNoAdd()
+    Set gMk = gZm.CreateMarker()
+    gMk.SetPos cx, cy, 0.0
+    gDoc.CmdAdd gLay, gZm
+  End If
+  gDoc.EndCmd
+  If Err.Number <> 0 Then
+    SLn "   -> ECHEC : " & Err.Description
+    Err.Clear
+    Exit Function
+  End If
+  gDoc.UpdateLayers
+  SLn "   -> OK"
+  CreerTest = True
+End Function
+
+Sub Partie1()
+  Dim k, r, a
+  If Not CreerTest(0.02, 0.02, True) Then Exit Sub
+  SLn "TypeName gDoc=" & TypeName(gDoc) & " gLay=" & TypeName(gLay) & " gZa=" & TypeName(gZa) & " gZm=" & TypeName(gZm) & " gMk=" & TypeName(gMk)
+  SLn "--- membres du repere (gMk = objet repere, gZm = zone du repere)"
+  a = Array("gMk.GetPos()", "gMk.GetX()", "gMk.GetY()", "gMk.GetPosX()", "gMk.GetType()", "gMk.GetName()", "gMk.GetSize()", "gMk.GetDiameter()", "gMk.GetRadius()", "gMk.GetDepth()", "gMk.GetTool()", "gZm.GetType()", "gZm.GetName()", "gZm.IsMarker()", "gZm.GetNbMarker()", "gZm.GetMarker(0)", "gZm.GetNbCourbe()", "gZm.GetPtMinX()")
+  For k = 0 To UBound(a)
+    r = SEssai(a(k), a(k))
+  Next
+  SLn "--- lecture plan / selection"
+  a = Array("gLay.GetNbZone()", "gLay.GetZoneCount()", "gLay.GetCount()", "gLay.GetNbObject()", "gLay.GetNbObj()", "gLay.GetZone(0)", "gLay.GetZoneAt(0)", "gLay.GetObject(0)", "gLay.GetName()", "gLay.GetNbMarker()", "gLay.GetMarker(0)", "gDoc.GetNbLayer()")
+  For k = 0 To UBound(a)
+    r = SEssai(a(k), a(k))
+  Next
+  SLn "--- lecture couleur (gZa est rouge 255,0,0)"
+  a = Array("gZa.GetColor()", "gZa.GetRGB()", "gZa.GetColorRGB()", "gZa.GetRed()", "gZa.GetR()", "gZa.GetOutlineColor()", "gZa.GetColour()", "gZa.GetPen()")
+  For k = 0 To UBound(a)
+    r = SEssai(a(k), a(k))
+  Next
+  SLn "--- reglages du repere (action)"
+  r = SEssaiCmd("gMk.SetDiameter 0.004", "gMk.SetDiameter 0.004")
+  r = SEssaiCmd("gMk.SetRadius 0.002", "gMk.SetRadius 0.002")
+  r = SEssaiCmd("gMk.SetSize 0.004", "gMk.SetSize 0.004")
+  r = SEssaiCmd("gMk.SetColor 255,0,0", "gMk.SetColor 255, 0, 0")
+End Sub
+
+' CmdRemplace : le cercle rouge 10 mm doit devenir un cercle bleu 6 mm
+Sub Partie2()
+  Dim k, r, a, ok2
+  If Not CreerTest(0.02, 0.06, False) Then Exit Sub
+  a = Array("gDoc.CmdRemplace gLay, gZa, gN1", "gDoc.CmdRemplace gZa, gN1", "gDoc.CmdRemplace gLay, gZa, gN1, 0", "gDoc.CmdRemplace gZa, gN1, 0")
+  ok2 = False
+  SLn "TEST    BeginCmd SONDE CmdRemplace"
+  gDoc.BeginCmd "SONDE CmdRemplace"
+  SLn "   -> BeginCmd passe"
+  For k = 0 To UBound(a)
+    Set gN1 = NouveauCercle(0.02, 0.06, 0.003)
+    If SEssaiCmd(a(k), a(k)) Then
+      SLn "   -> variante retenue : " & a(k)
+      r = SEssaiCmd("gN1.SetColor 0,0,255 (dans le meme groupe)", "gN1.SetColor 0, 0, 255")
+      ok2 = True
+      Exit For
+    End If
+  Next
+  SLn "TEST    EndCmd"
+  gDoc.EndCmd
+  SLn "   -> EndCmd passe"
+  If Not ok2 Then SLn "   -> aucune variante de CmdRemplace n'a fonctionne"
+  SLn "TEST    UpdateLayers"
+  gDoc.UpdateLayers
+  SLn "   -> UpdateLayers passe. Attendu a l'ecran : cercle BLEU de 6 mm (le rouge a disparu)"
+End Sub
+
+' ReplaceUndoable DANS un groupe : le cercle rouge doit devenir un cercle vert 6 mm
+Sub Partie3()
+  Dim r
+  If Not CreerTest(0.05, 0.06, False) Then Exit Sub
+  SLn "TEST    BeginCmd SONDE ReplaceUndoable groupe"
+  gDoc.BeginCmd "SONDE ReplaceUndoable groupe"
+  SLn "   -> BeginCmd passe"
+  Set gN2 = NouveauCercle(0.05, 0.06, 0.003)
+  r = SEssaiCmd("gLay.ReplaceUndoable gZa, gN2, 0 (dans BeginCmd)", "gLay.ReplaceUndoable gZa, gN2, 0")
+  r = SEssaiCmd("gN2.SetColor 0,255,0 (dans le meme groupe)", "gN2.SetColor 0, 255, 0")
+  SLn "TEST    EndCmd"
+  gDoc.EndCmd
+  SLn "   -> EndCmd passe"
+  SLn "TEST    UpdateLayers"
+  gDoc.UpdateLayers
+  SLn "   -> UpdateLayers passe. Attendu a l'ecran : cercle VERT de 6 mm (le rouge a disparu)"
+End Sub
+
+' Suppression : on essaie des noms jusqu'a ce qu'un marche
+Sub Partie4()
+  Dim k, r, a
+  If Not CreerTest(0.08, 0.06, False) Then Exit Sub
+  a = Array("gLay.RemoveZone gZa", "gLay.DeleteZone gZa", "gLay.DelZone gZa", "gLay.RemoveZoneUndoable gZa", "gLay.DeleteZoneUndoable gZa", "gDoc.CmdRemove gLay, gZa", "gDoc.CmdDelete gLay, gZa", "gDoc.CmdSupprime gLay, gZa", "gZa.Delete", "gZa.Remove")
+  SLn "TEST    BeginCmd SONDE suppression"
+  gDoc.BeginCmd "SONDE suppression"
+  SLn "   -> BeginCmd passe"
+  For k = 0 To UBound(a)
+    If SEssaiCmd(a(k), a(k)) Then
+      SLn "   -> variante retenue : " & a(k)
+      Exit For
+    End If
+  Next
+  SLn "TEST    EndCmd"
+  gDoc.EndCmd
+  SLn "   -> EndCmd passe"
+  gDoc.UpdateLayers
+  SLn "   -> Attendu a l'ecran : le cercle rouge en (80,60) mm a disparu"
+End Sub
+
+' Liste des objets : comment reconnait-on un repere (taille nulle ? nombre de courbes ?)
+Sub Partie5()
+  Dim i, n, z, w, h, nb, tn
+  SLn "TEST    SelectAll puis lecture de la selection"
+  On Error Resume Next
+  SelectAll
+  Set gSel = GetDocument().GetSelection()
+  n = gSel.GetCount()
+  SLn "   -> objets : " & n
+  For i = 0 To n - 1
+    If i >= 40 Then Exit For
+    Set z = gSel.GetZone(i)
+    tn = "?" : w = "?" : h = "?" : nb = "?"
+    Err.Clear
+    tn = TypeName(z)
+    w = FormatNumber((z.GetPtMaxX() - z.GetPtMinX()) * 1000, 3)
+    If Err.Number <> 0 Then
+      w = "err"
+      Err.Clear
+    End If
+    h = FormatNumber((z.GetPtMaxY() - z.GetPtMinY()) * 1000, 3)
+    If Err.Number <> 0 Then
+      h = "err"
+      Err.Clear
+    End If
+    nb = CStr(z.GetNbCourbe())
+    If Err.Number <> 0 Then
+      nb = "err"
+      Err.Clear
+    End If
+    SLn "   #" & i & " type=" & tn & " L=" & w & " H=" & h & " nbCourbe=" & nb
+  Next
+  Err.Clear
+End Sub
+
+Sub Main()
+  Dim p
+  Set gDoc = GetDocument()
+  Set gLay = gDoc.GetCurrentLayer()
+  gChemin = GetAppRoot & "\ShapeScript\SONDE_CMD2_RESULTAT.txt"
+  p = InputScriptBox("Partie a lancer (1 lecture, 2 CmdRemplace, 3 ReplaceUndoable groupe, 4 suppression, 5 liste des objets)", "1")
+  If p = "IDCANCEL" Or p = "" Then Exit Sub
+  p = Trim(p)
+  SLn ""
+  SLn "=== PARTIE " & p & " - " & Now & " - version " & GetVersionProduct()
+  Select Case p
+    Case "1"
+      Partie1
+    Case "2"
+      Partie2
+    Case "3"
+      Partie3
+    Case "4"
+      Partie4
+    Case "5"
+      Partie5
+    Case Else
+      ShowValue "Partie inconnue : " & p
+      Exit Sub
+  End Select
+  SLn "=== fin partie " & p & " : " & gNbOk & " OK, " & gNbPres & " presentes (arguments a revoir), " & gNbAbs & " absentes"
+  ShowValue "Partie " & p & " terminee : " & gNbOk & " OK, " & gNbPres & " presentes (arguments a revoir), " & gNbAbs & " absentes." & vbCrLf & "Journal : " & gChemin
+End Sub
+
+Main

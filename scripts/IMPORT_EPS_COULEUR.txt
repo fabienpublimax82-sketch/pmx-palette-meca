@@ -1,0 +1,82 @@
+' IMPORT_EPS_COULEUR (version rapide) : importe un EPS CorelDRAW AVEC ses couleurs.
+' Necessite le fichier IMPORT_EPS_COULEUR.ps1 dans le meme dossier ShapeScript.
+' Les traits aller-retour (A vers B puis retour sur A) sont traces en un seul passage.
+' L'export Corel reste l'EPS habituel. Ce script remplace Fichier > Importer.
+
+' MODE_AJOUT : 1 = ajout direct (rapide, pas d'annulation par Ctrl+Z)
+'              2 = ajout groupe dans une seule commande annulable
+'              0 = ancien mode, un ajout annulable par objet (lent)
+Const MODE_AJOUT = 2
+
+Dim lay, zn, cb, nbObj, nbErr, doc, nbFix
+nbObj = 0 : nbErr = 0 : nbFix = 0
+
+Sub Z()
+  If MODE_AJOUT = 1 Then
+    Set zn = lay.CreateZone()
+  Else
+    Set zn = lay.CreateZoneNoAdd()
+  End If
+  Set cb = zn.CreateCourbe()
+End Sub
+
+Sub M(x, y)
+  cb.MoveTo x, y, 0.0
+End Sub
+
+Sub L(x, y)
+  cb.LineTo x, y, 0.0
+End Sub
+
+Sub B(x1, y1, x2, y2, x, y)
+  cb.BezierTo x1, y1, 0.0, x2, y2, 0.0, x, y, 0.0
+End Sub
+
+Sub C()
+  cb.Close
+End Sub
+
+Sub E(r, g, b)
+  On Error Resume Next
+  Err.Clear
+  If MODE_AJOUT = 0 Then
+    lay.AddZoneUndoable zn
+  ElseIf MODE_AJOUT = 2 Then
+    doc.CmdAdd lay, zn
+  End If
+  If Err.Number <> 0 Then nbErr = nbErr + 1
+  Err.Clear
+  zn.SetColor r, g, b
+  If Err.Number <> 0 Then nbErr = nbErr + 1
+  Err.Clear
+  nbObj = nbObj + 1
+End Sub
+
+Sub Main()
+  Dim fso, sh, ps, tmp, ex, code, t0, attente, msg
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  ps = GetAppRoot & "\ShapeScript\IMPORT_EPS_COULEUR.ps1"
+  If Not fso.FileExists(ps) Then
+    ShowValue "Fichier manquant : " & ps
+    Exit Sub
+  End If
+  tmp = fso.GetSpecialFolder(2) & "\typeedit_import_eps.txt"
+  If fso.FileExists(tmp) Then fso.DeleteFile tmp, True
+  Set ex = sh.Exec("powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & tmp & """")
+  attente = ex.StdOut.ReadAll()
+  If Not fso.FileExists(tmp) Then Exit Sub
+  code = fso.OpenTextFile(tmp, 1).ReadAll()
+  Set doc = GetDocument()
+  Set lay = doc.GetCurrentLayer()
+  t0 = Timer
+  If MODE_AJOUT = 2 Then doc.BeginCmd "Import EPS couleur"
+  ExecuteGlobal code
+  If MODE_AJOUT = 2 Then doc.EndCmd
+  GetDocument().UpdateLayers
+  msg = nbObj & " objet(s) importe(s) en couleur, " & nbErr & " erreur(s), trace en " & FormatNumber(Timer - t0, 1) & " s."
+  If nbFix > 0 Then msg = msg & vbCrLf & nbFix & " trait(s) aller-retour corrige(s) : un seul passage trace."
+  ShowValue msg
+End Sub
+
+Main

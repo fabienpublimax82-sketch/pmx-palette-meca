@@ -252,3 +252,11 @@ footer { padding-block: 20px 40px; color: var(--mute); font-size: 13px; }
 .arcgrid figcaption { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .arcgrid figcaption small { color: var(--mute); font-size: 13px; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* p11 · scripts */
+.expc.scr { margin-bottom: 10px; }
+.scri { image-rendering: pixelated; border-radius: 6px; background: var(--panel); flex: none; }
+.scrn { display: block; margin-top: 4px; }
+.scrb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.scrb .btn { font-size: 13px; padding: 8px 12px; min-height: 40px; }
+.btn.alt { background: var(--panel); color: var(--acc-f); border: 1.5px solid var(--acc); }

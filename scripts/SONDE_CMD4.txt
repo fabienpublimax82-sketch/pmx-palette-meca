@@ -1,0 +1,106 @@
+' SONDE_CMD4 : SelectZone remplace-t-il la selection ou s'y ajoute-t-il ?
+' A LANCER SUR UN DOCUMENT DE TEST avec au moins 3 objets differents (cercles par exemple).
+' Le script ne cree, ne supprime et ne modifie rien. Il change seulement la selection.
+' Avant chaque test : SelectAll puis SelectNone. Journal : SONDE_CMD4_RESULTAT.txt dans ShapeScript,
+' ecrit apres CHAQUE test, avec le nombre d'objets selectionnes et leur position (mm).
+' Si TypeEdit plante ou affiche une erreur : clique OK, relance, envoie-moi le journal.
+' Unites internes : metres.
+
+Dim gDoc, gSel, gZa, gZb, gZc
+Dim gChemin
+
+Sub SLn(s)
+  Dim fso, f
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set f = fso.OpenTextFile(gChemin, 8, True)
+  f.WriteLine s
+  f.Close
+  Err.Clear
+End Sub
+
+Function Mm(v)
+  Mm = FormatNumber(v * 1000, 1, -1, 0, 0)
+End Function
+
+Function Prepare()
+  Prepare = False
+  On Error Resume Next
+  Err.Clear
+  SelectAll
+  Set gDoc = GetDocument()
+  Set gSel = gDoc.GetSelection()
+  Set gZa = gSel.GetZone(0)
+  Set gZb = gSel.GetZone(1)
+  Set gZc = gSel.GetZone(2)
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  SelectNone
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  Prepare = True
+End Function
+
+' Liste les objets selectionnes (au plus 6)
+Function Liste()
+  Dim s, k, n, z
+  On Error Resume Next
+  Set s = GetDocument().GetSelection()
+  n = s.GetCount()
+  Liste = ""
+  For k = 0 To n - 1
+    If k >= 6 Then Exit For
+    Set z = s.GetZone(k)
+    Liste = Liste & "[" & Mm(z.GetPtMinX()) & "," & Mm(z.GetPtMinY()) & "] "
+  Next
+  Err.Clear
+End Function
+
+Sub Essai(nom, code)
+  Dim n, d, nb
+  If Not Prepare() Then
+    SLn "ERREUR : impossible de preparer la selection (moins de 3 objets ?)"
+    Exit Sub
+  End If
+  SLn "TEST    " & nom & "     (A=[" & Mm(gZa.GetPtMinX()) & "," & Mm(gZa.GetPtMinY()) & "] B=[" & Mm(gZb.GetPtMinX()) & "," & Mm(gZb.GetPtMinY()) & "] C=[" & Mm(gZc.GetPtMinX()) & "," & Mm(gZc.GetPtMinY()) & "])"
+  On Error Resume Next
+  Err.Clear
+  ExecuteGlobal code
+  n = Err.Number : d = Err.Description
+  Err.Clear
+  nb = GetDocument().GetSelection().GetCount()
+  If n = 0 Then
+    SLn "   -> OK, selection apres : " & nb & "  " & Liste()
+  Else
+    SLn "   -> erreur " & n & " : " & d & " ; selection apres : " & nb & "  " & Liste()
+  End If
+  Err.Clear
+End Sub
+
+Sub Main()
+  Dim fso, v
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  gChemin = GetAppRoot & "\ShapeScript\SONDE_CMD4_RESULTAT.txt"
+  If fso.FileExists(gChemin) Then fso.DeleteFile gChemin, True
+  v = InputScriptBox("SONDE_CMD4 : document de test avec 3 objets differents au moins. Taper OK pour lancer.", "OK")
+  If UCase(Trim(v)) <> "OK" Then Exit Sub
+  SLn "SONDE_CMD4 : " & GetVersionProduct()
+
+  Essai "A seul", "SelectZone gZa"
+  Essai "A puis B", "SelectZone gZa : SelectZone gZb"
+  Essai "A puis C puis B", "SelectZone gZa : SelectZone gZc : SelectZone gZb"
+  Essai "A,True puis B,True", "SelectZone gZa, True : SelectZone gZb, True"
+  Essai "A,1 puis B,1", "SelectZone gZa, 1 : SelectZone gZb, 1"
+  Essai "A,False puis B,False", "SelectZone gZa, False : SelectZone gZb, False"
+  Essai "tableau Array(A,B)", "SelectZone Array(gZa, gZb)"
+  Essai "A puis InvertSelection", "SelectZone gZa : InvertSelection"
+  Essai "A puis InvertSelection puis InvertSelection", "SelectZone gZa : InvertSelection : InvertSelection"
+
+  ShowValue "Sonde terminee. Journal : " & gChemin
+End Sub
+
+Main

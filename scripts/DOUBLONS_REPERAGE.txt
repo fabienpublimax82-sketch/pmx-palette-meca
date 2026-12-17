@@ -1,0 +1,382 @@
+' DOUBLONS_REPERAGE : repere ou supprime les objets superposes (doublons / double trait),
+' et repere les traits "aller-retour" (un trait droit qui revient sur lui-meme dans le meme objet :
+' longueur = 2 x la diagonale de sa boite, tolerance 0,05 mm ou 0,05 %). Ceux-la ne sont JAMAIS supprimes.
+'  0. au lancement, une question : R = poser des reperes (defaut, sans risque), S = supprimer les doublons ;
+'  1. selectionne (Ctrl+A possible), lance le script ;
+'  2. deux objets sont "identiques" s'ils ont la meme position, la meme taille,
+'     le meme nombre de courbes et la meme longueur de contour (tolerance TOLP) ;
+'  3. pour chaque groupe d'objets identiques : UN repere est pose au centre de l'objet.
+'     RIEN n'est supprime, RIEN n'est recolore. Un repere deja present au meme endroit n'est pas repose ;
+'  4. un message liste les groupes (position en mm, dimensions, nombre d'exemplaires) ;
+'  5. UN SEUL Ctrl+Z retire tous les reperes (a verifier).
+'  Mode S : liste des groupes, puis il faut taper OUI. Chaque objet en trop est coupe (SelectZone + CutSelection),
+'  un exemplaire par groupe est garde. CutSelection ne marche pas dans un groupe : UN Ctrl+Z PAR OBJET supprime.
+'  La derniere coupe reste dans le presse-papiers. La couleur est illisible : en cas de superposition de couleurs
+'  differentes, l'objet supprime peut etre le "bon" : utiliser d'abord le mode R.
+' ATTENTION : les reperes sont des points de percage. Les retirer (Ctrl+Z) AVANT l'usinage.
+' Limites : les objets de couleurs differentes mais superposes comptent comme doublons (couleur illisible).
+' Deux traits qui ne se superposent qu'en partie ne sont pas vus. Deux diagonales en croix
+' (meme boite, meme longueur) peuvent etre signalees a tort : verifier a l'oeil.
+' Base : REPERES_PERCAGE_V3.txt (lecture de la selection, repere, groupe annulable).
+' Unites internes de TypeEdit : metres. Messages en mm.
+' A ESSAYER d'abord sur un document de test.
+
+Const TOLP = 0.00002
+Const TOLREP = 0.0001
+Const MAXLIGNES = 12
+Dim sep
+sep = Mid(FormatNumber(1.1, 1), 2, 1)
+
+' 4,200 -> "4,2"  (sans zeros inutiles)
+Function Mm(v)
+  Dim s
+  s = FormatNumber(v * 1000, 3, -1, 0, 0)
+  If InStr(s, sep) > 0 Then
+    Do While Right(s, 1) = "0"
+      s = Left(s, Len(s) - 1)
+    Loop
+    If Right(s, 1) = sep Then s = Left(s, Len(s) - 1)
+  End If
+  Mm = s
+End Function
+
+' Longueur totale des contours d'une zone (-1 si illisible)
+Function Perimetre(zz)
+  Dim i, j, nbc, nbk, crb, L
+  Perimetre = -1
+  On Error Resume Next
+  Err.Clear
+  nbc = zz.GetNbCourbe()
+  If Err.Number <> 0 Then
+    Err.Clear
+    nbc = 1
+  End If
+  L = 0
+  For i = 0 To nbc - 1
+    Set crb = zz.GetCourbe(i)
+    If Err.Number <> 0 Then Exit Function
+    nbk = crb.GetNbContour()
+    If Err.Number <> 0 Then
+      Err.Clear
+      nbk = 1
+    End If
+    For j = 0 To nbk - 1
+      L = L + crb.GetContour(j).Length
+      If Err.Number <> 0 Then Exit Function
+    Next
+  Next
+  Perimetre = L
+End Function
+
+' Nombre de courbes lu en entier ; -1 si illisible (certains objets renvoient un type que VBScript ne sait pas comparer)
+Function NbCrb(zz)
+  Dim v
+  NbCrb = -1
+  On Error Resume Next
+  Err.Clear
+  v = zz.GetNbCourbe()
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  v = CLng(v)
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  NbCrb = v
+End Function
+
+' Vrai si la zone est un repere (0 courbe, taille nulle) ; renvoie sa position dans x, y
+Function EstRepere(zz, x, y)
+  Dim w, h, nbcr
+  EstRepere = False
+  On Error Resume Next
+  Err.Clear
+  w = zz.GetPtMaxX() - zz.GetPtMinX()
+  h = zz.GetPtMaxY() - zz.GetPtMinY()
+  nbcr = zz.GetNbCourbe()
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  If nbcr <> 0 Then Exit Function
+  If Abs(w) > TOLP Or Abs(h) > TOLP Then Exit Function
+  x = zz.GetPtMinX()
+  y = zz.GetPtMinY()
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  EstRepere = True
+End Function
+
+Sub Main()
+  Dim doc, lay, sel, n, i, j, zz, x, y
+  Dim x0(), y0(), x1(), y1(), nbcv(), lg(), grp(), nbex()
+  Dim mx(), my()
+  Dim no, nm, tolL, ok, illis
+  Dim ar(), nar, repAr, nbla, dg, zs(), mode, v, nbCut, zc, k, nbCmpErr, cmpTxt, ng, nextra, nbMark, nbSkip, nbErr, errTxt, existe, zm, mk, cx, cy, rep, nbl
+
+  v = InputScriptBox("Mode : R = poser des reperes (sans risque), S = supprimer les doublons", "R")
+  mode = UCase(Trim(v))
+  If mode <> "R" And mode <> "S" Then Exit Sub
+
+  Set doc = GetDocument()
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+  If n < 1 Then
+    ShowValue "Selection vide : selectionne au moins 1 objet (Ctrl+A possible), puis relance."
+    Exit Sub
+  End If
+
+  ' 1. lecture : objets utiles / reperes deja presents (rien n'est modifie ici)
+  ReDim x0(n) : ReDim y0(n) : ReDim x1(n) : ReDim y1(n)
+  ReDim nbcv(n) : ReDim lg(n) : ReDim grp(n) : ReDim nbex(n)
+  ReDim mx(n + 2) : ReDim my(n + 2) : ReDim zs(n) : ReDim ar(n)
+  no = 0 : nm = 0 : illis = 0
+  For i = 0 To n - 1
+    Set zz = sel.GetZone(i)
+    If Not zz Is Nothing Then
+      If EstRepere(zz, x, y) Then
+        mx(nm) = x : my(nm) = y
+        nm = nm + 1
+      Else
+        On Error Resume Next
+        Err.Clear
+        x0(no) = zz.GetPtMinX() : y0(no) = zz.GetPtMinY()
+        x1(no) = zz.GetPtMaxX() : y1(no) = zz.GetPtMaxY()
+        nbcv(no) = NbCrb(zz)
+        If Err.Number <> 0 Then
+          illis = illis + 1
+          Err.Clear
+        Else
+          lg(no) = Perimetre(zz)
+          Set zs(no) = zz
+          ar(no) = False
+          dg = Sqr((x1(no) - x0(no)) ^ 2 + (y1(no) - y0(no)) ^ 2)
+          If lg(no) >= 0 And dg > 0.0001 Then
+            tolL = 0.0005 * lg(no)
+            If tolL < 0.00005 Then tolL = 0.00005
+            If Abs(lg(no) - 2 * dg) <= tolL Then ar(no) = True
+          End If
+          grp(no) = no
+          nbex(no) = 1
+          no = no + 1
+        End If
+        On Error GoTo 0
+      End If
+    End If
+  Next
+  If no < 1 Then
+    ShowValue "Aucun objet exploitable dans la selection (" & n & " vu(s), " & nm & " repere(s), " & illis & " illisible(s))."
+    Exit Sub
+  End If
+
+  ' 2. regroupement : chaque objet est compare aux objets "premiers" deja vus
+  ng = 0 : nextra = 0 : nbCmpErr = 0 : cmpTxt = ""
+  On Error Resume Next
+  For i = 1 To no - 1
+    For j = 0 To i - 1
+      If grp(j) = j Then
+        Err.Clear
+        ok = (Abs(x0(i) - x0(j)) <= TOLP) And (Abs(y0(i) - y0(j)) <= TOLP)
+        If ok Then ok = (Abs(x1(i) - x1(j)) <= TOLP) And (Abs(y1(i) - y1(j)) <= TOLP)
+        If ok Then
+          If nbcv(i) >= 0 And nbcv(j) >= 0 Then ok = (nbcv(i) = nbcv(j))
+        End If
+        If ok Then
+          tolL = 0.001 * lg(j)
+          If tolL < TOLP Then tolL = TOLP
+          If lg(i) >= 0 And lg(j) >= 0 Then ok = (Abs(lg(i) - lg(j)) <= tolL)
+        End If
+        If Err.Number <> 0 Then
+          nbCmpErr = nbCmpErr + 1
+          If Len(cmpTxt) = 0 Then cmpTxt = Err.Description & " (nbcv=" & TypeName(nbcv(i)) & ", lg=" & TypeName(lg(i)) & ", x0=" & TypeName(x0(i)) & ")"
+          Err.Clear
+          ok = False
+        End If
+        If ok Then
+          grp(i) = j
+          nbex(j) = nbex(j) + 1
+          nextra = nextra + 1
+          Exit For
+        End If
+      End If
+    Next
+  Next
+  Err.Clear
+  On Error GoTo 0
+  For i = 0 To no - 1
+    If grp(i) = i And nbex(i) > 1 Then ng = ng + 1
+  Next
+  nar = 0 : repAr = "" : nbla = 0
+  For i = 0 To no - 1
+    If ar(i) Then
+      nar = nar + 1
+      If nbla < MAXLIGNES Then
+        repAr = repAr & "X " & Mm((x0(i) + x1(i)) / 2) & "  Y " & Mm((y0(i) + y1(i)) / 2) & "  -  " & Mm(x1(i) - x0(i)) & " x " & Mm(y1(i) - y0(i)) & " mm" & vbCrLf
+        nbla = nbla + 1
+      End If
+    End If
+  Next
+  If ng = 0 And nar = 0 Then
+    rep = "Aucun doublon dans la selection : " & no & " objet(s) compare(s), " & nm & " repere(s) ignore(s), " & illis & " illisible(s)."
+    If nbCmpErr > 0 Then rep = rep & vbCrLf & nbCmpErr & " comparaison(s) en erreur : " & cmpTxt
+    ShowValue rep
+    Exit Sub
+  End If
+
+  ' 3a. mode S : liste, confirmation, puis coupe des objets en trop (hors groupe : CutSelection plante dans BeginCmd)
+  If mode = "S" And ng = 0 Then
+    ShowValue nar & " trait(s) aller-retour (jamais supprimes par le script) :" & vbCrLf & repAr & "Pas de doublon a supprimer."
+    Exit Sub
+  End If
+  If mode = "S" Then
+    rep = "" : nbl = 0
+    For i = 0 To no - 1
+      If grp(i) = i And nbex(i) > 1 Then
+        If nbl < MAXLIGNES Then
+          rep = rep & "X " & Mm((x0(i) + x1(i)) / 2) & "  Y " & Mm((y0(i) + y1(i)) / 2) & "  -  " & Mm(x1(i) - x0(i)) & " x " & Mm(y1(i) - y0(i)) & " mm  -  " & nbex(i) & " exemplaires" & vbCrLf
+          nbl = nbl + 1
+        End If
+      End If
+    Next
+    If ng > nbl Then rep = rep & "... et " & (ng - nbl) & " autre(s) groupe(s)." & vbCrLf
+    If nar > 0 Then rep = rep & nar & " trait(s) aller-retour, NON supprimes :" & vbCrLf & repAr
+    ShowValue ng & " groupe(s) de doublons, " & nextra & " objet(s) en trop (un exemplaire garde par groupe)." & vbCrLf & rep
+    v = InputScriptBox("Taper OUI pour SUPPRIMER les " & nextra & " objets en trop (un Ctrl+Z par objet). Autre texte = annuler.", "NON")
+    If UCase(Trim(v)) <> "OUI" Then
+      ShowValue "Annule : rien n'a ete supprime."
+      Exit Sub
+    End If
+    nbCut = 0 : nbErr = 0 : errTxt = ""
+    On Error Resume Next
+    SelectNone
+    For i = 0 To no - 1
+      If grp(i) <> i Then
+        Err.Clear
+        Set zc = zs(i)
+        SelectZone zc
+        If Err.Number <> 0 Then
+          nbErr = nbErr + 1
+          If Len(errTxt) = 0 Then errTxt = "SelectZone : " & Err.Description
+          Err.Clear
+        Else
+          k = GetDocument().GetSelection().GetCount()
+          If k = 1 Then
+            CutSelection
+            If Err.Number <> 0 Then
+              nbErr = nbErr + 1
+              If Len(errTxt) = 0 Then errTxt = "CutSelection : " & Err.Description
+              Err.Clear
+            Else
+              nbCut = nbCut + 1
+            End If
+          Else
+            nbErr = nbErr + 1
+            If Len(errTxt) = 0 Then errTxt = "selection de " & k & " objet(s) au lieu de 1 : coupe refusee"
+            SelectNone
+          End If
+        End If
+      End If
+    Next
+    SelectNone
+    Err.Clear
+    On Error GoTo 0
+    rep = nbCut & " objet(s) supprime(s) sur " & nextra & " prevus, " & nbErr & " erreur(s)."
+    If Len(errTxt) > 0 Then rep = rep & vbCrLf & "Premiere erreur : " & errTxt
+    rep = rep & vbCrLf & "Annuler : " & nbCut & " Ctrl+Z (un par objet)."
+    ShowValue rep
+    Exit Sub
+  End If
+
+  ' 3b. mode R : un repere par groupe, dans UN groupe annulable
+  Set lay = doc.GetCurrentLayer()
+  nbMark = 0 : nbSkip = 0 : nbErr = 0 : errTxt = ""
+  rep = ""
+  nbl = 0
+  doc.BeginCmd "Reperage des doublons"
+  On Error Resume Next
+  For i = 0 To no - 1
+    If grp(i) = i And nbex(i) > 1 Then
+      cx = (x0(i) + x1(i)) / 2
+      cy = (y0(i) + y1(i)) / 2
+      If nbl < MAXLIGNES Then
+        rep = rep & "X " & Mm(cx) & "  Y " & Mm(cy) & "  -  " & Mm(x1(i) - x0(i)) & " x " & Mm(y1(i) - y0(i)) & " mm  -  " & nbex(i) & " exemplaires" & vbCrLf
+        nbl = nbl + 1
+      End If
+      existe = False
+      For j = 0 To nm - 1
+        If Abs(mx(j) - cx) <= TOLREP And Abs(my(j) - cy) <= TOLREP Then
+          existe = True
+          Exit For
+        End If
+      Next
+      If existe Then
+        nbSkip = nbSkip + 1
+      Else
+        Err.Clear
+        Set zm = lay.CreateZoneNoAdd()
+        Set mk = zm.CreateMarker()
+        mk.SetPos cx, cy, 0.0
+        doc.CmdAdd lay, zm
+        If Err.Number <> 0 Then
+          nbErr = nbErr + 1
+          If Len(errTxt) = 0 Then errTxt = Err.Description
+          Err.Clear
+        Else
+          nbMark = nbMark + 1
+          mx(nm) = cx : my(nm) = cy
+          nm = nm + 1
+        End If
+      End If
+    End If
+  Next
+  For i = 0 To no - 1
+    If ar(i) Then
+      cx = (x0(i) + x1(i)) / 2
+      cy = (y0(i) + y1(i)) / 2
+      existe = False
+      For j = 0 To nm - 1
+        If Abs(mx(j) - cx) <= TOLREP And Abs(my(j) - cy) <= TOLREP Then
+          existe = True
+          Exit For
+        End If
+      Next
+      If existe Then
+        nbSkip = nbSkip + 1
+      Else
+        Err.Clear
+        Set zm = lay.CreateZoneNoAdd()
+        Set mk = zm.CreateMarker()
+        mk.SetPos cx, cy, 0.0
+        doc.CmdAdd lay, zm
+        If Err.Number <> 0 Then
+          nbErr = nbErr + 1
+          If Len(errTxt) = 0 Then errTxt = Err.Description
+          Err.Clear
+        Else
+          nbMark = nbMark + 1
+          mx(nm) = cx : my(nm) = cy
+          nm = nm + 1
+        End If
+      End If
+    End If
+  Next
+  Err.Clear
+  On Error GoTo 0
+  doc.EndCmd
+  doc.UpdateLayers
+
+  rep = ng & " groupe(s) de doublons, " & nextra & " objet(s) en trop (sur " & no & " compares)." & vbCrLf & rep
+  If ng > nbl Then rep = rep & "... et " & (ng - nbl) & " autre(s) groupe(s)." & vbCrLf
+  If nar > 0 Then rep = rep & nar & " trait(s) aller-retour :" & vbCrLf & repAr
+  rep = rep & nbMark & " repere(s) pose(s), " & nbSkip & " deja present(s), " & nbErr & " erreur(s)."
+  If Len(errTxt) > 0 Then rep = rep & vbCrLf & "Premiere erreur : " & errTxt
+  If nbCmpErr > 0 Then rep = rep & vbCrLf & nbCmpErr & " comparaison(s) en erreur : " & cmpTxt
+  rep = rep & vbCrLf & "Rien n'a ete supprime ni recolore. Un seul Ctrl+Z retire les reperes : le faire avant l'usinage."
+  ShowValue rep
+End Sub
+
+Main

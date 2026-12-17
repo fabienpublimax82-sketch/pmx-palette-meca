@@ -1,0 +1,127 @@
+' SONDE_CMD5 : CutSelection permet-il de supprimer un objet par script ?
+' A LANCER SUR UN DOCUMENT DE TEST avec au moins 3 objets differents (cercles par exemple).
+' ATTENTION : ce script SUPPRIME des objets du document de test (coupe). Il ecrase le presse-papiers.
+' Il demande quelle PARTIE lancer. Lance-les UNE PAR UNE, dans l'ordre 1, 2, 3 :
+'   1 = SelectZone A puis CutSelection
+'   2 = coupe de A puis de B, l'une apres l'autre
+'   3 = les memes coupes DANS un groupe BeginCmd/EndCmd (risque de plantage, a lancer en dernier)
+' Apres chaque partie : compte combien de Ctrl+Z il faut pour tout remettre, et note-le.
+' Journal : SONDE_CMD5_RESULTAT.txt dans ShapeScript, ecrit avant et apres chaque commande.
+' Si TypeEdit plante ou affiche une erreur : clique OK, relance, envoie-moi le journal.
+' Unites internes : metres.
+
+Dim gDoc, gSel, gZa, gZb, gZc
+Dim gChemin, gN0
+
+Sub SLn(s)
+  Dim fso, f
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set f = fso.OpenTextFile(gChemin, 8, True)
+  f.WriteLine s
+  f.Close
+  Err.Clear
+End Sub
+
+Function Mm(v)
+  Mm = FormatNumber(v * 1000, 1, -1, 0, 0)
+End Function
+
+' Nombre d'objets du document (fait un SelectAll)
+Function NbObjets()
+  On Error Resume Next
+  SelectAll
+  NbObjets = GetDocument().GetSelection().GetCount()
+  Err.Clear
+End Function
+
+Function Prepare()
+  Prepare = False
+  On Error Resume Next
+  Err.Clear
+  SelectAll
+  Set gDoc = GetDocument()
+  Set gSel = gDoc.GetSelection()
+  gN0 = gSel.GetCount()
+  Set gZa = gSel.GetZone(0)
+  Set gZb = gSel.GetZone(1)
+  Set gZc = gSel.GetZone(2)
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  SelectNone
+  If Err.Number <> 0 Then
+    Err.Clear
+    Exit Function
+  End If
+  Prepare = True
+End Function
+
+' Execute une commande ; ecrit TEST avant, le resultat apres
+Sub Cmd(nom, code)
+  Dim n, d, nb
+  SLn "TEST    " & nom
+  On Error Resume Next
+  Err.Clear
+  ExecuteGlobal code
+  n = Err.Number : d = Err.Description
+  Err.Clear
+  nb = GetDocument().GetSelection().GetCount()
+  If n = 0 Then
+    SLn "   -> OK ; selection apres : " & nb
+  Else
+    SLn "   -> erreur " & n & " : " & d & " ; selection apres : " & nb
+  End If
+  Err.Clear
+End Sub
+
+Sub Main()
+  Dim fso, p, nb
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  gChemin = GetAppRoot & "\ShapeScript\SONDE_CMD5_RESULTAT.txt"
+  p = InputScriptBox("SONDE_CMD5 (SUPPRIME des objets du doc de test) : partie 1, 2 ou 3", "1")
+  If p <> "1" And p <> "2" And p <> "3" Then Exit Sub
+  SLn "=== PARTIE " & p & " : " & GetVersionProduct()
+  If Not Prepare() Then
+    SLn "ERREUR : impossible de preparer la selection (moins de 3 objets ?)"
+    ShowValue "Il faut au moins 3 objets dans le document."
+    Exit Sub
+  End If
+  SLn "objets avant : " & gN0 & " ; A=[" & Mm(gZa.GetPtMinX()) & "," & Mm(gZa.GetPtMinY()) & "] B=[" & Mm(gZb.GetPtMinX()) & "," & Mm(gZb.GetPtMinY()) & "]"
+
+  If p = "1" Then
+    Cmd "SelectZone A", "SelectZone gZa"
+    Cmd "CutSelection", "CutSelection"
+    nb = NbObjets()
+    SLn "objets apres la coupe : " & nb
+    SelectNone
+    ShowValue "Partie 1 : objets " & gN0 & " -> " & nb & ". Fais Ctrl+Z, compte combien il en faut pour retrouver " & gN0 & " objets, puis dis-le moi."
+  ElseIf p = "2" Then
+    Cmd "SelectZone A", "SelectZone gZa"
+    Cmd "CutSelection A", "CutSelection"
+    Cmd "SelectZone B (reference encore valide ?)", "SelectZone gZb"
+    Cmd "CutSelection B", "CutSelection"
+    nb = NbObjets()
+    SLn "objets apres les 2 coupes : " & nb
+    SelectNone
+    ShowValue "Partie 2 : objets " & gN0 & " -> " & nb & ". Fais Ctrl+Z, compte combien il en faut pour retrouver " & gN0 & " objets, puis dis-le moi."
+  Else
+    SLn "TEST    BeginCmd"
+    gDoc.BeginCmd "Sonde coupe"
+    Cmd "SelectZone A", "SelectZone gZa"
+    Cmd "CutSelection A", "CutSelection"
+    Cmd "SelectZone B", "SelectZone gZb"
+    Cmd "CutSelection B", "CutSelection"
+    SLn "TEST    EndCmd"
+    gDoc.EndCmd
+    SLn "   -> EndCmd passe"
+    gDoc.UpdateLayers
+    nb = NbObjets()
+    SLn "objets apres les 2 coupes dans le groupe : " & nb
+    SelectNone
+    ShowValue "Partie 3 : objets " & gN0 & " -> " & nb & ". Fais Ctrl+Z, compte combien il en faut pour retrouver " & gN0 & " objets, puis dis-le moi."
+  End If
+End Sub
+
+Main
