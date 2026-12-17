@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette méca Publimax</title>
+<meta name="claude:search" content="Répertoire des couleurs d'usinage TypeEdit de l'atelier, lues dans 83 fichiers .spc. On filtre, on trie, on ouvre une couleur pour voir les dossiers qui l'utilisent et on note ce qu'elle fait. Aspect de fiche technique, fond clair ou sombre, pastilles de couleur et barres d'usage. Aussi appelé nuancier, palette Corel méca, table des presets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Fiche technique d'atelier : en-tête teal, grille dense, une couleur par ligne, détail au clic. */
+:root{
+  --bg:#f4f6f6;--panel:#ffffff;--fg:#182226;--mute:#5d6b72;--line:#d3dadd;
+  --acc:#0b6e8a;--acc-soft:#e1f0f4;--ok:#2f7d4f;--warn:#b4531a;--warn-soft:#fbeadd;--bad:#a33a3a;
+  --f-body:"IBM Plex Sans",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-head:"Barlow Condensed","Arial Narrow",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12181a;--panel:#192124;--fg:#e4eaec;--mute:#92a1a8;--line:#2b373b;
+  --acc:#4cc2de;--acc-soft:#17323a;--ok:#6fcf97;--warn:#f0a164;--warn-soft:#352414;--bad:#e58a8a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181a;--panel:#192124;--fg:#e4eaec;--mute:#92a1a8;--line:#2b373b;
+  --acc:#4cc2de;--acc-soft:#17323a;--ok:#6fcf97;--warn:#f0a164;--warn-soft:#352414;--bad:#e58a8a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body)}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--acc);color:#fff;padding-block:22px 18px}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+header.top h1{font:700 2.2rem/1 var(--f-head);letter-spacing:.02em;text-transform:uppercase;margin:0}
+header.top p{margin:4px 0 0;opacity:.92;font-size:.92rem}
+header.top .stamp{font:500 .8rem var(--f-mono);opacity:.9;text-align:right}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header.top{background:#0d3a47}}
+:root[data-theme="dark"] header.top{background:#0d3a47}
+nav.tabs{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs a{padding:11px 14px;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a.on{color:var(--acc);border-bottom-color:var(--acc)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Palette méca Publimax</h1>
+      <p>Couleurs d'usinage TypeEdit relevées dans les dossiers de l'atelier.</p>
+    </div>
+    <div class="stamp" id="stamp">mise à jour 17/12/2026</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+  <a href="#nuancier" class="on">Nuancier</a>
+  <a href="#dossiers">Dossiers</a>
+  <a href="#noms">Noms des presets</a>
+  <a href="#corel">Corel vers méca</a>
+  <a href="#trancher">À trancher</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+section{padding-block:26px 8px}
+section>h2{font:700 1.5rem/1.1 var(--f-head);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;color:var(--acc)}
+.lede{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.tile b{display:block;font:700 1.9rem/1 var(--f-head);font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:.84rem}
+.tile.w b{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:7px 11px;cursor:pointer;border-right:1px solid var(--line);color:var(--mute)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed=true]{color:#06222a}}
+:root[data-theme="dark"] .seg button[aria-pressed=true]{color:#06222a}
+.bar select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.count{color:var(--mute);font-size:.86rem;margin:0 0 8px}
+</style>
+<section id="nuancier">
+  <h2>Nuancier</h2>
+  <p class="lede">Chaque ligne est une couleur trouvée dans les fichiers .spc. La barre montre dans combien de dossiers elle sert. Clique une ligne pour voir lesquels et noter ce qu'elle fait.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Chercher : nom, RVB (128 0 192), dossier" aria-label="Chercher">
+    <div class="seg" id="seg" role="group" aria-label="Filtre">
+      <button type="button" data-f="all" aria-pressed="true">Toutes</button>
+      <button type="button" data-f="named" aria-pressed="false">Nommées</button>
+      <button type="button" data-f="todo" aria-pressed="false">À identifier</button>
+      <button type="button" data-f="rare" aria-pressed="false">Rares</button>
+    </div>
+    <select id="sort" aria-label="Tri">
+      <option value="n">Tri : usage</option>
+      <option value="hue">Tri : teinte</option>
+      <option value="name">Tri : nom</option>
+    </select>
+  </div>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+  <div class="bar" style="margin-top:14px">
+    <button type="button" id="copynotes" class="btn">Copier mes annotations</button>
+    <span class="count" id="copymsg" style="margin:0"></span>
+  </div>
+</section>
+
+<style>
+.row{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:6px;overflow:hidden}
+.row>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:center;width:100%;padding:8px 12px 8px 8px;cursor:pointer}
+.row>button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.sw{width:48px;height:36px;border:1px solid rgba(0,0,0,.55);border-radius:3px}
+.nm b{display:block;font-weight:600;overflow-wrap:anywhere}
+.nm small{color:var(--mute);font-size:.8rem}
+.rgb{font:500 .86rem var(--f-mono);font-variant-numeric:tabular-nums}
+.rgb small{display:block;color:var(--mute);font-weight:400}
+.use{display:flex;align-items:center;gap:8px}
+.use i{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden;display:block}
+.use i u{display:block;height:100%;background:var(--acc);text-decoration:none}
+.use span{font:500 .82rem var(--f-mono);min-width:3.6em;text-align:right}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:1px;background:var(--acc-soft);color:var(--acc)}
+.tag.todo{background:var(--warn-soft);color:var(--warn)}
+.tag.dup{background:var(--warn-soft);color:var(--warn)}
+.tag.rare{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.det{display:none;border-top:1px solid var(--line);padding:10px 12px 12px 70px;background:var(--bg)}
+.row.open .det{display:block}
+.det h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 6px}
+.det .files{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 12px;padding:0;list-style:none;max-height:150px;overflow:auto}
+.det .files li{font-size:.8rem;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+.det .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.det input[type=text]{flex:1 1 260px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.btn{border:1px solid var(--acc);background:transparent;color:var(--acc);padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--acc-soft)}
+@media (max-width:640px){
+  .row>button{grid-template-columns:48px minmax(0,1fr)}
+  .row>button .rgb,.row>button .use{grid-column:2}
+  .det{padding-left:12px}
+}
+</style>
+
+<style>
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:6px}
+.fcard>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto;gap:6px 14px;align-items:center;width:100%;padding:9px 12px;cursor:pointer}
+.fcard>button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.fcard .fn{font-weight:600;overflow-wrap:anywhere}
+.fcard .fn small{display:block;color:var(--mute);font-weight:400;font-size:.8rem}
+.strip{display:flex;flex-wrap:wrap;gap:3px}
+.strip i{width:18px;height:18px;border:1px solid rgba(0,0,0,.55);border-radius:2px;display:block}
+.fcard .cnt{font:500 .82rem var(--f-mono);color:var(--mute);white-space:nowrap}
+.fdet{display:none;border-top:1px solid var(--line);background:var(--bg);padding:8px 12px 10px}
+.fcard.open .fdet{display:block}
+.fdet table{width:100%;border-collapse:collapse;font-size:.88rem}
+.fdet td{padding:4px 8px 4px 0;vertical-align:middle}
+.fdet td:first-child{width:34px}
+.fdet .sw{width:28px;height:20px}
+.fdet .nmc{font-weight:500}
+.fdet .nmc.sn{color:var(--mute);font-weight:400}
+@media (max-width:640px){.fcard>button{grid-template-columns:minmax(0,1fr) auto}.fcard>button .strip{grid-column:1 / 3;grid-row:2}}
+</style>
+<section id="dossiers">
+  <h2>Dossiers</h2>
+  <p class="lede">Un bloc par fichier .spc : les couleurs de sa table, dans l'ordre où le fichier les range. Clique pour voir le détail.</p>
+  <div class="bar">
+    <input type="search" id="fq" placeholder="Chercher un dossier, un nom ou un RVB (128 0 192)" aria-label="Chercher un dossier">
+    <div class="seg" id="fseg" role="group" aria-label="Type de fichier">
+      <button type="button" data-g="all" aria-pressed="true">Tous</button>
+      <button type="button" data-g="master" aria-pressed="false">MASTER</button>
+      <button type="button" data-g="named" aria-pressed="false">Avec noms</button>
+    </div>
+  </div>
+  <p class="count" id="fcount"></p>
+  <div id="flist"></div>
+</section>
+
+<style>
+table.t{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:.92rem}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{background:var(--acc-soft);color:var(--acc);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em}
+table.t tr:last-child td{border-bottom:0}
+table.t code{font:500 .86rem var(--f-mono)}
+.scroll{overflow-x:auto}
+.ex{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px}
+.ex span{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:500 .82rem var(--f-mono)}
+.ex i{width:14px;height:14px;border:1px solid rgba(0,0,0,.55);border-radius:2px;display:inline-block}
+</style>
+<section id="noms">
+  <h2>Noms des presets</h2>
+  <p class="lede">Le fichier <code>A.spc</code> montre la convention la plus complète : usinage, matière, outil, profondeur. C'est la base proposée pour renommer toute la palette.</p>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>Élément</th><th>Exemple lu</th><th>Sens</th></tr></thead>
+    <tbody>
+      <tr><td>Usinage</td><td><code>DEC</code> <code>RAI</code> <code>CHA</code> <code>FEU</code> <code>POI</code></td><td>Découpe, rainurage, chanfrein, feuillure, pointe. <b>PER</b>, <b>EMB</b> et <b>LAM</b> apparaissent sur ta feuille papier, à confirmer.</td></tr>
+      <tr><td>Matière</td><td><code>PVC10</code> <code>PVC19</code> <code>COMP3</code> <code>PMMA3</code></td><td>Matière + épaisseur en mm.</td></tr>
+      <tr><td>Outil</td><td><code>Ø4</code> <code>Ø3</code> <code>Ø6</code> <code>Ø20</code></td><td>Diamètre de la fraise. Un angle s'écrit <code>135°</code> ou <code>46°x2,4</code>.</td></tr>
+      <tr><td>Profondeur</td><td><code>PF1,5</code> <code>PF4</code></td><td>Profondeur de passe, à confirmer.</td></tr>
+      <tr><td>Position</td><td><code>INT</code> <code>EXT</code></td><td>Découpe ou feuillure à l'intérieur ou à l'extérieur du tracé.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ex" id="named-ex"></div>
+</section>
+
+<section id="corel">
+  <h2>Corel vers méca</h2>
+  <p class="lede">Couleurs du dessin Corel aujourd'hui et ce qu'elles deviennent côté méca. Les lignes orange restent à créer des deux côtés.</p>
+  <div class="scroll"><table class="t">
+    <thead><tr><th>Usinage</th><th>Couleur Corel</th><th>Couleur méca</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td>Découpe</td><td>Noir</td><td>Couleur de la matière + épaisseur</td><td>Choisie par le formulaire</td></tr>
+      <tr><td>Rainage</td><td>Magenta</td><td>Rainurage 0-255-255</td><td>RAI 92 et RAI 135 à séparer</td></tr>
+      <tr><td>Chanfrein</td><td>Vert</td><td>74-230-178 ? (CHA 46° PVC Ø20 PF4)</td><td style="color:var(--warn)">À confirmer</td></tr>
+      <tr><td>Feuillure</td><td>Orange</td><td>255-0-255 ? (FEU PMMA Ø4 PF1,5 EXT)</td><td style="color:var(--warn)">À confirmer</td></tr>
+      <tr><td>Découpe semelle (mi-chair)</td><td>Bleu</td><td>—</td><td style="color:var(--warn)">À créer</td></tr>
+      <tr><td>Gravure</td><td>Cyan</td><td>—</td><td style="color:var(--warn)">À créer, séparer du perçage</td></tr>
+      <tr><td>Perçage élec (débouchant)</td><td>Cyan</td><td>—</td><td style="color:var(--warn)">À créer</td></tr>
+      <tr><td>Textes</td><td>Rouge sur le plan</td><td>Textes 192-192-192</td><td>Repère opérateur</td></tr>
+      <tr><td>Tubes, cornières, profilés U</td><td>Rouge, vert, magenta</td><td>Hors méca</td><td>Calque Serrurerie, non exporté</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<style>
+.todo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.todo-list li{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.todo-list input{width:18px;height:18px;margin-top:2px}
+.todo-list b{display:block}
+.todo-list small{color:var(--mute)}
+footer{padding-block:28px 40px;color:var(--mute);font-size:.84rem}
+@media print{header.top,nav.tabs,.bar,.det,.btn{display:none!important}.row.open .det{display:none}body{background:#fff;color:#000}.row,.tile,table.t{break-inside:avoid}.row>button{grid-template-columns:48px 1.5fr 1fr 1fr}.sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<section id="trancher">
+  <h2>À trancher</h2>
+  <p class="lede">Rien n'est codé avant ton GO. Coche ce qui est décidé, la coche reste sur ce navigateur.</p>
+  <ul class="todo-list" id="todo"></ul>
+</section>
+
+</main>
+<footer><div class="wrap">Source : tables de couleurs lues dans 83 fichiers .spc (documents TypeEdit). Les paramètres d'outil et de profondeur de chaque couleur ne sont pas décodés. Un nom ne vient que des fichiers qui en portent un.</div></footer>
+
+<script>
+var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n": 71, "files": ["20_08_2026", "3015_BM__ditions_bo_tiers", "A", "APOSTROPHE_POSTE", "APOSTROPHE_TOLTAB___BLOLET", "Audition_Sant__S.05-2024", "BM__ditions_bo_tiers", "BM__ditions_bo_tiers_v.1.1", "BW_drapeau_myWO", "BW_lettres_boitier", "Boulangerie_Paul_BLOLED", "CAROUGE", "CARREFOUR_BLOLET_v.1", "COMP3", "COMPO3", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_LETDEC_PVC19_PVC10", "Carrefour_PVC_19", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "Culture_Spas", "Cycles_Feutrier", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "FIXATION_TROTINETTE_GLOBBER", "Gravoply__p._1_5mm", "Gravoply__p._1_5mm_v2TECI", "Gravoply__p._1_5mm_v3TECI", "HighSociety", "LETBOI", "LETDEC_PVC10_PVC19", "LETDEC_PVC30", "LMP_v.1", "LP_YAKI_Module_Box", "La_Mie_de_Pain", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Market_Belv_d_re", "Mobalpa", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Office_du_B_timent_Garonne_Audition", "PHILAE_S.30-2024", "Philae", "SARAGOSSE", "SDIS82", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "Sport_2000", "TEMPLE_BAR", "TEST_STAN_CADRE_BOIS", "TOLTAB", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2", "TOLTAB___PVC19", "TOLTAB__vid_e_v.1", "Truffaut"]}, {"rgb": [192, 192, 192], "names": ["Textes"], "n": 69, "files": ["20_08_2026", "3015_BM__ditions_bo_tiers", "A", "APOSTROPHE_POSTE", "APOSTROPHE_TOLTAB___BLOLET", "Audition_Sant__S.05-2024", "BM__ditions_bo_tiers", "BM__ditions_bo_tiers_v.1.1", "BW_Bois_19mm", "BW_drapeau_myWO", "BW_lettres_boitier", "Boulangerie_Paul_BLOLED", "Burger", "Burger_3015", "CAROUGE", "CARREFOUR_BLOLET_v.1", "COMP3", "COMPO3", "CONTINENTAL", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_LETDEC_PVC19_PVC10", "Carrefour_PVC_19", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "Culture_Spas", "Cycles_Feutrier", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "FIXATION_TROTINETTE_GLOBBER", "HighSociety", "LETBOI", "LETDEC_PVC10_PVC19", "LETDEC_PVC30", "LMP_v.1", "LP_YAKI_Module_Box", "La_Mie_de_Pain", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Market_Belv_d_re", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Office_du_B_timent_Garonne_Audition", "PHILAE_S.30-2024", "Philae", "SAP_PVC19", "SARAGOSSE", "SDIS82", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "Sport_2000", "TEMPLE_BAR", "TEST_STAN_CADRE_BOIS", "TOLTAB", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2", "TOLTAB___PVC19", "TOLTAB__vid_e_v.1"]}, {"rgb": [128, 0, 192], "names": ["COMP3", "DEC COMP3 Ø4"], "n": 60, "files": ["20_08_2026", "3015_BM__ditions_bo_tiers", "A", "APOSTROPHE_POSTE", "APOSTROPHE_TOLTAB___BLOLET", "Audition_Sant__S.05-2024", "BM__ditions_bo_tiers", "BM__ditions_bo_tiers_v.1.1", "BW_lettres_boitier", "Boulangerie_Paul_BLOLED", "CAROUGE", "CARREFOUR_BLOLET_v.1", "COMP3", "COMPO3", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_PVC_19", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "Culture_Spas", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "FIXATION_TROTINETTE_GLOBBER", "LETBOI", "LMP_v.1", "LP_YAKI_Module_Box", "La_Mie_de_Pain", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Office_du_B_timent_Garonne_Audition", "PHILAE_S.30-2024", "Philae", "ROUE_FORTUNE_NIKITA_S.38-2024", "SARAGOSSE", "SDIS82", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "Sport_2000", "TEMPLE_BAR", "TEST_STAN_CADRE_BOIS", "TOLTAB", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2", "TOLTAB___PVC19", "TOLTAB__vid_e_v.1"]}, {"rgb": [128, 128, 0], "names": ["DEC PVC10 Ø4", "PVC10"], "n": 46, "files": ["20_08_2026", "A", "APOSTROPHE_POSTE", "Audition_Sant__S.05-2024", "BW_Bois_19mm", "BW_lettres_boitier", "Burger", "Burger_3015", "CAROUGE", "CONTINENTAL", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_LETDEC_PVC19_PVC10", "Culture_Spas", "Cycles_Feutrier", "DRAPEAUX_CARREFOUR", "FIXATION_TROTINETTE_GLOBBER", "Flasque_19mm", "Gravoply__p._1_5mm", "Gravoply__p._1_5mm_v2TECI", "Gravoply__p._1_5mm_v3TECI", "LETBOI", "LETDEC_PVC10_PVC19", "LMP_v.1", "La_Mie_de_Pain", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Market_Belv_d_re", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "Philae", "SARAGOSSE", "SDIS82", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "TEST_STAN_CADRE_BOIS", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2"]}, {"rgb": [255, 128, 0], "names": ["DEC PMMA3 Ø4", "PMMA3"], "n": 43, "files": ["20_08_2026", "3015_BM__ditions_bo_tiers", "A", "APOSTROPHE_POSTE", "APOSTROPHE_TOLTAB___BLOLET", "Audition_Sant__S.05-2024", "BM__ditions_bo_tiers", "BM__ditions_bo_tiers_v.1.1", "BW_lettres_boitier", "Boulangerie_Paul_BLOLED", "CAROUGE", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Contact_Vendays_v.1", "Culture_Spas", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "FIXATION_TROTINETTE_GLOBBER", "LETBOI", "LMP_v.1", "La_Mie_de_Pain", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Mobalpa", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "Office_du_B_timent_Garonne_Audition", "PHILAE_S.30-2024", "Philae", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_v.1a", "Sport_2000", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2", "TOLTAB__vid_e_v.1"]}, {"rgb": [0, 255, 255], "names": ["RAI 135° Ø20 PF(‼)", "Rainurage"], "n": 39, "files": ["20_08_2026", "A", "APOSTROPHE_POSTE", "APOSTROPHE_TOLTAB___BLOLET", "Audition_Sant__S.05-2024", "BW_lettres_boitier", "CAROUGE", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_PVC_19", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "LMP_v.1", "La_Mie_de_Pain", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Office_du_B_timent_Garonne_Audition", "PHILAE_S.30-2024", "Philae", "ROUE_FORTUNE_NIKITA_S.38-2024", "SDIS82", "SIPA_Automobiles", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "TEST_STAN_CADRE_BOIS", "TOLTAB", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2", "TOLTAB___PVC19", "TOLTAB__vid_e_v.1"]}, {"rgb": [100, 152, 255], "names": ["DEC COMP Ø3 INT"], "n": 31, "files": ["20_08_2026", "A", "Audition_Sant__S.05-2024", "CAROUGE", "CARREFOUR_BLOLET_v.1", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_PVC_19", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "DRAPEAUX_CARREFOUR", "Esth_tic_Center", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset", "PHILAE_S.30-2024", "Philae", "SARAGOSSE", "SONOVA_S.29-2024", "Sonova_Ceret", "Sonova_v.1a", "TEMPLE_BAR", "TOLTAB___LETBOI_v.2"]}, {"rgb": [255, 0, 255], "names": ["FEU PMMA Ø4 PF1,5 EXT"], "n": 27, "files": ["20_08_2026", "A", "BW_lettres_boitier", "Boulangerie_Paul_BLOLED", "Burger", "Burger_3015", "CAROUGE", "CARREFOUR_BLOLET_v.1", "CONTINENTAL", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "FIXATION_TROTINETTE_GLOBBER", "Flasque_19mm", "Gravoply__p._1_5mm", "HighSociety", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "Office_du_B_timent_Garonne_Audition", "SARAGOSSE", "TOLTAB___LETBOI_v.2", "TOLTAB___PVC19"]}, {"rgb": [126, 178, 178], "names": ["DEC PVC19 Ø6", "PVC19"], "n": 23, "files": ["20_08_2026", "A", "APOSTROPHE_TOLTAB___BLOLET", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_PVC_19", "FIXATION_TROTINETTE_GLOBBER", "Flasque_19mm", "HighSociety", "LETDEC_PVC10_PVC19", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "NIKITA_POD_EPOCH_241231", "NIKITA_SPINMASTER", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "SAP_PVC19", "Sonova_Ceret", "TOLTAB___PVC19"]}, {"rgb": [230, 178, 74], "names": ["PMMA30"], "n": 23, "files": ["20_08_2026", "APOSTROPHE_TOLTAB___BLOLET", "Boulangerie_Paul_BLOLED", "Burger", "Burger_3015", "CARREFOUR_BLOLET_v.1", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nouveau_Preset", "SARAGOSSE", "TEMPLE_BAR", "TOLTAB___LETBOI_v.2"]}, {"rgb": [74, 230, 178], "names": ["CHA 46°x2,4 PVC Ø20 PF4"], "n": 22, "files": ["20_08_2026", "A", "BM__ditions_bo_tiers_v.1.1", "BW_lettres_boitier", "CAROUGE", "CONTINENTAL", "Carrefour_BLOLET", "LETBOI", "LMP_v.1", "La_Mie_de_Pain", "MARKET_LETDEC_PVC", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset", "Philae", "SIPA_Automobiles", "Sonova_v.1a", "TOLTAB___LETBOI___LETDEC_COMP3", "TOLTAB___LETBOI_v.1", "TOLTAB___LETBOI_v.2"]}, {"rgb": [255, 204, 0], "names": ["PMMA15"], "n": 16, "files": ["20_08_2026", "APOSTROPHE_POSTE", "Audition_Sant__S.05-2024", "Burger_3015", "CAROUGE", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nouveau_Preset", "PHILAE_S.30-2024", "Philae", "SONOVA_S.29-2024"]}, {"rgb": [178, 126, 74], "names": [], "n": 14, "files": ["Boulangerie_Paul_BLOLED", "Burger", "Burger_3015", "CARREFOUR_BLOLET_v.1", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "ROUE_FORTUNE_NIKITA_S.38-2024", "SARAGOSSE", "TEMPLE_BAR", "TOLTAB___LETBOI_v.2"]}, {"rgb": [0, 128, 0], "names": [], "n": 13, "files": ["BW_Bois_19mm", "CARREFOUR_BLOLET_v.1", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_bloc_led", "Carrefour_bloc_led2", "Contact_Vendays_v.1", "MASTER_S.11-2025", "NIKITA_POD_EPOCH_241231", "NIKITA_SPINMASTER", "SARAGOSSE", "Sonova_v.1a", "TEMPLE_BAR", "TOLTAB___LETBOI_v.2"]}, {"rgb": [128, 128, 128], "names": ["POI PVC 30°x3"], "n": 12, "files": ["A", "Burger_3015", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Carrefour_PVC_19", "Cycles_Feutrier", "DRAPEAUX_CARREFOUR", "HighSociety", "LETDEC_PVC30", "OXBOW_PVC_30_19_avec_ADH", "Philae", "Sonova_v.1a", "TOLTAB___LETBOI___LETDEC_COMP3"]}, {"rgb": [100, 152, 152], "names": ["PVC30"], "n": 11, "files": ["20_08_2026", "Carrefour_LETDEC_PVC19_PVC10", "FIXATION_TROTINETTE_GLOBBER", "LETDEC_PVC30", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Market_Belv_d_re", "Nouveau_Preset", "TOLTAB___LETBOI_v.2"]}, {"rgb": [152, 204, 204], "names": ["PVC19"], "n": 11, "files": ["20_08_2026", "CAROUGE", "Carrefour_LETDEC_PVC19_PVC10", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Market_Belv_d_re", "Nouveau_Preset", "PHILAE_S.30-2024", "SONOVA_S.29-2024"]}, {"rgb": [178, 230, 230], "names": ["PVC5"], "n": 10, "files": ["20_08_2026", "FIXATION_TROTINETTE_GLOBBER", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nikita_Beynost", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "TOLTAB___LETBOI_v.2"]}, {"rgb": [255, 152, 100], "names": [], "n": 9, "files": ["20_08_2026", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "FIXATION_TROTINETTE_GLOBBER", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [0, 0, 255], "names": [], "n": 9, "files": ["20_08_2026", "BW_lettres_boitier", "Esth_tic_Center", "MASTER", "MASTER_S.11-2025", "Nouveau_Preset", "SIPA_Automobiles", "Sonova_v.1a", "Sport_2000"]}, {"rgb": [204, 204, 100], "names": ["DEC PVC10 Ø3"], "n": 9, "files": ["20_08_2026", "A", "Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "MASTER_S.11-2025", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Sonova_v.1a"]}, {"rgb": [230, 126, 74], "names": [], "n": 8, "files": ["20_08_2026", "Boulangerie_Paul_BLOLED", "Esth_tic_Center", "MASTER", "MASTER_S.11-2025", "NIKITA_SPINMASTER", "Nouveau_Preset", "TOLTAB___LETBOI_v.2"]}, {"rgb": [0, 204, 255], "names": [], "n": 8, "files": ["20_08_2026", "BW_lettres_boitier", "MASTER", "MASTER_S.11-2025", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "Sonova_v.1a", "TEST_STAN_CADRE_BOIS"]}, {"rgb": [74, 178, 126], "names": [], "n": 8, "files": ["20_08_2026", "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "MASTER_S.11-2025", "Market_Belv_d_re", "NIKITA_SPINMASTER", "Nouveau_Preset", "OXBOW_PVC_30_19_avec_ADH", "ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [100, 100, 255], "names": [], "n": 8, "files": ["APOSTROPHE_POSTE", "Audition_Sant__S.05-2024", "BW_lettres_boitier", "CARREFOUR_BLOLET_v.1", "PHILAE_S.30-2024", "Philae", "SONOVA_S.29-2024", "TOLTAB___LETBOI___LETDEC_COMP3"]}, {"rgb": [152, 255, 255], "names": ["PVC3"], "n": 6, "files": ["20_08_2026", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [98, 98, 0], "names": [], "n": 6, "files": ["20_08_2026", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [100, 152, 180], "names": ["PVC30"], "n": 6, "files": ["20_08_2026", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [230, 200, 100], "names": ["PMMA5"], "n": 6, "files": ["20_08_2026", "MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [74, 230, 74], "names": [], "n": 6, "files": ["BW_drapeau_myWO", "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "DRAPEAUX_CARREFOUR", "NIKITA_SPINMASTER", "Office_du_B_timent_Garonne_Audition", "ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [0, 128, 128], "names": [], "n": 6, "files": ["Gravoply__p._1_5mm", "Gravoply__p._1_5mm_v2TECI", "Gravoply__p._1_5mm_v3TECI", "NIKITA_SPINMASTER", "SARAGOSSE", "Sonova_v.1a"]}, {"rgb": [48, 204, 100], "names": [], "n": 5, "files": ["BW_drapeau_myWO", "Carrefour_LETDEC_PVC19_PVC10", "Market_Belv_d_re", "NIKITA_SPINMASTER", "ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [178, 230, 178], "names": [], "n": 4, "files": ["20_08_2026", "Culture_Spas", "MASTER_S.11-2025", "Nouveau_Preset"]}, {"rgb": [230, 74, 22], "names": [], "n": 4, "files": ["Culture_Spas", "Lettre_bo_tier_face_chant_PMMA_feuillure", "MASTER_S.11-2025", "Sport_2000"]}, {"rgb": [204, 255, 100], "names": [], "n": 3, "files": ["MASTER_S.11-2025", "NIKITA_SPINMASTER", "Truffaut"]}, {"rgb": [152, 255, 0], "names": [], "n": 3, "files": ["BW_drapeau_myWO", "NIKITA_SPINMASTER", "Office_du_B_timent_Garonne_Audition"]}, {"rgb": [178, 230, 74], "names": [], "n": 3, "files": ["BW_drapeau_myWO", "NIKITA_SPINMASTER", "ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [204, 204, 255], "names": [], "n": 3, "files": ["APOSTROPHE_TOLTAB___BLOLET", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024"]}, {"rgb": [255, 204, 152], "names": [], "n": 3, "files": ["Carrefour_BLOLED_feuillure_v.2", "Carrefour_BLOLED_profil___fav_BLCOPQ", "Sonova_v.1a"]}, {"rgb": [128, 0, 0], "names": [], "n": 3, "files": ["CARREFOUR_BLOLET_v.1", "Carrefour_BLOLET", "Carrefour_BLOLET___gravure_PMMA_S.08-2024"]}, {"rgb": [255, 152, 204], "names": [], "n": 3, "files": ["CAROUGE", "NIKITA_SPINMASTER", "TOLTAB___LETBOI_v.2"]}, {"rgb": [255, 152, 152], "names": [], "n": 3, "files": ["Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Lettre_bo_tier_face_chant_PMMA_feuillure", "Sport_2000"]}, {"rgb": [255, 48, 152], "names": [], "n": 3, "files": ["Carrefour_BLOLED___gravure_PMMA_S.08-2024", "Contact_Vendays_v.1", "NIKITA_SPINMASTER"]}, {"rgb": [255, 100, 100], "names": ["Tropical Pink"], "n": 3, "files": ["MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b"]}, {"rgb": [204, 48, 255], "names": ["Neon Purple"], "n": 3, "files": ["MASTER", "MASTER_S.02-2025", "MASTER_S.02-2025-b"]}, {"rgb": [152, 204, 100], "names": [], "n": 2, "files": ["MASTER_S.11-2025", "ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [204, 48, 48], "names": [], "n": 2, "files": ["Boulangerie_Paul_BLOLED", "FIXATION_TROTINETTE_GLOBBER"]}, {"rgb": [153, 255, 153], "names": ["MINT GREEN"], "n": 2, "files": ["20_08_2026", "Nouveau_Preset"]}, {"rgb": [152, 255, 152], "names": [], "n": 2, "files": ["ROUE_FORTUNE_NIKITA_S.38-2024", "Sonova_v.1a"]}, {"rgb": [152, 204, 152], "names": [], "n": 2, "files": ["ROUE_FORTUNE_NIKITA_S.38-2024", "Truffaut"]}, {"rgb": [100, 255, 204], "names": [], "n": 2, "files": ["NIKITA_SPINMASTER", "OXBOW_PVC_30_19_avec_ADH"]}, {"rgb": [152, 152, 100], "names": [], "n": 2, "files": ["NIKITA_SPINMASTER", "OXBOW_PVC_30_19_avec_ADH"]}, {"rgb": [204, 100, 152], "names": [], "n": 2, "files": ["NIKITA_SPINMASTER", "Sonova_v.1a"]}, {"rgb": [230, 200, 75], "names": [], "n": 1, "files": ["MASTER_S.11-2025"]}, {"rgb": [204, 152, 255], "names": [], "n": 1, "files": ["MASTER_S.11-2025"]}, {"rgb": [230, 74, 178], "names": [], "n": 1, "files": ["Boulangerie_Paul_BLOLED"]}, {"rgb": [255, 204, 204], "names": [], "n": 1, "files": ["Boulangerie_Paul_BLOLED"]}, {"rgb": [255, 152, 48], "names": [], "n": 1, "files": ["CARREFOUR_BLOLET_v.1"]}, {"rgb": [100, 152, 204], "names": [], "n": 1, "files": ["Contact_Vendays_v.1"]}, {"rgb": [178, 230, 126], "names": [], "n": 1, "files": ["ROUE_FORTUNE_NIKITA_S.38-2024"]}, {"rgb": [100, 204, 152], "names": [], "n": 1, "files": ["NIKITA_POD_EPOCH_241231"]}, {"rgb": [152, 152, 255], "names": [], "n": 1, "files": ["TOLTAB___LETBOI_v.2"]}, {"rgb": [178, 178, 126], "names": [], "n": 1, "files": ["NIKITA_SPINMASTER"]}, {"rgb": [230, 178, 230], "names": [], "n": 1, "files": ["NIKITA_SPINMASTER"]}, {"rgb": [0, 255, 0], "names": [], "n": 1, "files": ["SARAGOSSE"]}, {"rgb": [178, 126, 126], "names": [], "n": 1, "files": ["Sonova_v.1a"]}]};
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var colors=DATA.colors, total=DATA.total, maxN=colors[0].n;
+  var nameColors={};
+  colors.forEach(function(c){c.names.forEach(function(n){(nameColors[n]=nameColors[n]||[]).push(c)})});
+  function hex(c){return '#'+c.rgb.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('').toUpperCase()}
+  function key(c){return c.rgb.join('-')}
+  function hue(c){var r=c.rgb[0]/255,g=c.rgb[1]/255,b=c.rgb[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    if(d<0.04)return 1000+mx;var h;
+    if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;return h<0?h+360:h}
+  colors.forEach(function(c){
+    c.named=c.names.length>0;
+    c.dup=c.names.some(function(n){return nameColors[n].length>1});
+    c.status=c.named?'named':(c.n>=6?'todo':(c.n<=2?'rare':'other'));
+  });
+  var notes={};try{notes=JSON.parse(localStorage.getItem('pm-notes')||'{}')}catch(e){}
+  function saveNotes(){try{localStorage.setItem('pm-notes',JSON.stringify(notes))}catch(e){}}
+
+  /* tuiles */
+  var freq=colors.filter(function(c){return c.n>=10}).length;
+  var rare=colors.filter(function(c){return c.n<=2}).length;
+  var todo=colors.filter(function(c){return c.status==='todo'}).length;
+  var named=colors.filter(function(c){return c.named}).length;
+  var tiles=[[total,'fichiers lus',''],[colors.length,'couleurs distinctes',''],[freq,'servent dans 10 fichiers ou plus',''],[named,'portent un nom',''],[todo,'sans nom, 6 fichiers ou plus','w'],[rare,'dans 1 ou 2 fichiers seulement','']];
+  $('#tiles').innerHTML=tiles.map(function(t){return '<div class="tile '+t[2]+'"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'}).join('');
+
+  /* liste */
+  var state={f:'all',q:'',sort:'n',open:{}};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
+  function match(c){
+    if(state.f==='named'&&!c.named)return false;
+    if(state.f==='todo'&&c.status!=='todo')return false;
+    if(state.f==='rare'&&c.n>2)return false;
+    if(!state.q)return true;
+    var q=state.q.toLowerCase().replace(/[-,;]/g,' ').replace(/\s+/g,' ').trim();
+    var hay=(c.names.join(' ')+' '+c.rgb.join(' ')+' '+hex(c)+' '+c.files.join(' ')+' '+(notes[key(c)]||'')).toLowerCase();
+    return hay.indexOf(q)>-1;
+  }
+  function cmp(a,b){
+    if(state.sort==='hue')return hue(a)-hue(b)||b.n-a.n;
+    if(state.sort==='name'){var x=a.names[0]||'zzz',y=b.names[0]||'zzz';return x.localeCompare(y,'fr')||b.n-a.n}
+    return b.n-a.n||hue(a)-hue(b);
+  }
+  function tagHtml(c){
+    var t='';
+    if(c.dup)t+='<span class="tag dup">nom en double</span>';
+    if(c.status==='todo')t+='<span class="tag todo">à identifier</span>';
+    if(c.status==='rare'&&!c.named)t+='<span class="tag rare">rare</span>';
+    return t;
+  }
+  function render(){
+    var rows=colors.filter(match).sort(cmp);
+    $('#count').textContent=rows.length+' couleur'+(rows.length>1?'s':'')+' affichée'+(rows.length>1?'s':'');
+    $('#list').innerHTML=rows.map(function(c){
+      var k=key(c),open=state.open[k]?' open':'',pct=Math.max(2,Math.round(c.n/maxN*100));
+      var title=c.named?esc(c.names.join(' · ')):'Sans nom';
+      var note=notes[k]?'<small>'+esc(notes[k])+'</small>':'';
+      return '<div class="row'+open+'" data-k="'+k+'">'+
+        '<button type="button" aria-expanded="'+(!!open)+'"><span class="sw" style="background:rgb('+c.rgb.join(',')+')"></span>'+
+        '<span class="nm"><b>'+title+tagHtml(c)+'</b>'+note+'</span>'+
+        '<span class="rgb">'+c.rgb.join(' - ')+'<small>'+hex(c)+'</small></span>'+
+        '<span class="use"><i><u style="width:'+pct+'%"></u></i><span>'+c.n+'/'+total+'</span></span></button>'+
+        '<div class="det"><h3>Dossiers qui l\'utilisent ('+c.n+')</h3><ul class="files">'+c.files.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>'+
+        '<div class="tools"><input type="text" data-note="'+k+'" placeholder="Ce que fait cette couleur" value="'+esc(notes[k]||'')+'" aria-label="Usage de la couleur '+c.rgb.join(' ')+'">'+
+        '<button type="button" class="btn" data-copy="'+k+'">Copier RVB</button></div></div></div>';
+    }).join('')||'<p class="count">Aucune couleur ne correspond.</p>';
+  }
+  $('#list').addEventListener('click',function(e){
+    var cp=e.target.closest('[data-copy]');
+    if(cp){var c=colors.filter(function(x){return key(x)===cp.dataset.copy})[0];
+      try{navigator.clipboard.writeText(c.rgb.join(' - ')).then(function(){cp.textContent='Copié'},function(){cp.textContent=c.rgb.join(' - ')})}catch(err){cp.textContent=c.rgb.join(' - ')}
+      return}
+    if(e.target.closest('.det'))return;
+    var row=e.target.closest('.row');if(!row)return;
+    var k=row.dataset.k;state.open[k]=!state.open[k];row.classList.toggle('open',!!state.open[k]);
+    row.querySelector('button').setAttribute('aria-expanded',!!state.open[k]);
+  });
+  $('#list').addEventListener('input',function(e){
+    var k=e.target.dataset&&e.target.dataset.note;if(!k)return;
+    var v=e.target.value.trim();if(v)notes[k]=v;else delete notes[k];saveNotes();
+    var nm=e.target.closest('.row').querySelector('.nm');var s=nm.querySelector('small');
+    if(v){if(!s){s=document.createElement('small');nm.appendChild(s)}s.textContent=v}else if(s)s.remove();
+  });
+  $('#seg').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;state.f=b.dataset.f;
+    Array.prototype.forEach.call($('#seg').children,function(x){x.setAttribute('aria-pressed',x===b)});render();
+  });
+  $('#q').addEventListener('input',function(e){state.q=e.target.value;render()});
+  $('#sort').addEventListener('change',function(e){state.sort=e.target.value;render()});
+  $('#copynotes').addEventListener('click',function(){
+    var lines=Object.keys(notes).map(function(k){return k.replace(/-/g,' - ')+' = '+notes[k]});
+    var msg=$('#copymsg');
+    if(!lines.length){msg.textContent='Aucune annotation pour l\'instant.';return}
+    var txt=lines.join('\n');
+    try{navigator.clipboard.writeText(txt).then(function(){msg.textContent=lines.length+' annotation(s) copiée(s), colle-les dans le chat.'},function(){msg.textContent=txt})}catch(e){msg.textContent=txt}
+  });
+  render();
+
+  /* dossiers */
+  var FILES=[{"f": "20_08_2026", "kb": 247, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [178, 230, 178]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [153, 255, 153]}]}, {"f": "3015_BM__ditions_bo_tiers", "kb": 231, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "A", "kb": 101, "t": [{"n": "DEC PVC10 Ø4", "c": [128, 128, 0]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "DEC COMP3 Ø4", "c": [128, 0, 192]}, {"n": "DEC PMMA3 Ø4", "c": [255, 128, 0]}, {"n": "CHA 46°x2,4 PVC Ø20 PF4", "c": [74, 230, 178]}, {"n": "FEU PMMA Ø4 PF1,5 EXT", "c": [255, 0, 255]}, {"n": "RAI 135° Ø20 PF(‼)", "c": [0, 255, 255]}, {"n": "DEC PVC10 Ø3", "c": [204, 204, 100]}, {"n": "DEC COMP Ø3 INT", "c": [100, 152, 255]}, {"n": "DEC PVC19 Ø6", "c": [126, 178, 178]}, {"n": "POI PVC 30°x3", "c": [128, 128, 128]}]}, {"f": "APOSTROPHE_POSTE", "kb": 315, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}]}, {"f": "APOSTROPHE_TOLTAB___BLOLET", "kb": 474, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [204, 204, 255]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [126, 178, 178]}]}, {"f": "Audition_Sant__S.05-2024", "kb": 545, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}]}, {"f": "BM__ditions_bo_tiers", "kb": 231, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "BM__ditions_bo_tiers_v.1.1", "kb": 136, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Boulangerie_Paul_BLOLED", "kb": 117, "t": [{"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [204, 48, 48]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [230, 74, 178]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 204, 204]}]}, {"f": "Burger", "kb": 231, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "Burger_3015", "kb": 194, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [255, 204, 0]}]}, {"f": "BW_Bois_19mm", "kb": 69, "t": [{"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "BW_drapeau_myWO", "kb": 51, "t": [{"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [152, 255, 0]}, {"n": "Sans nom", "c": [178, 230, 74]}, {"n": "Sans nom", "c": [48, 204, 100]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [152, 255, 0]}]}, {"f": "BW_lettres_boitier", "kb": 195, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [255, 0, 255]}]}, {"f": "CAROUGE", "kb": 111, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [152, 204, 204]}, {"n": "Sans nom", "c": [255, 152, 204]}]}, {"f": "Carrefour_bloc_led", "kb": 47, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Carrefour_bloc_led2", "kb": 112, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "Carrefour_BLOLED___gravure_PMMA_S.08-2024", "kb": 243, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 152, 152]}, {"n": "Sans nom", "c": [255, 48, 152]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [128, 128, 128]}]}, {"f": "Carrefour_BLOLED_feuillure_v.2", "kb": 64, "t": [{"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [255, 204, 152]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}]}, {"f": "Carrefour_BLOLED_profil___fav_BLCOPQ", "kb": 64, "t": [{"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [255, 204, 152]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}]}, {"f": "Carrefour_BLOLET", "kb": 169, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [204, 204, 255]}, {"n": "Sans nom", "c": [128, 0, 0]}, {"n": "Sans nom", "c": [255, 204, 0]}]}, {"f": "Carrefour_BLOLET___gravure_PMMA_S.08-2024", "kb": 107, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [204, 204, 255]}, {"n": "Sans nom", "c": [128, 0, 0]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [204, 204, 100]}]}, {"f": "CARREFOUR_BLOLET_v.1", "kb": 73, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [128, 0, 0]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [255, 152, 48]}]}, {"f": "Carrefour_LETDEC_PVC19_PVC10", "kb": 60, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [152, 204, 204]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [100, 152, 152]}, {"n": "Sans nom", "c": [48, 204, 100]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Carrefour_PVC_19", "kb": 531, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "COMP3", "kb": 179, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "COMPO3", "kb": 517, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "conical_hole", "kb": 5, "t": []}, {"f": "conical_pocket", "kb": 5, "t": []}, {"f": "Contact_Vendays_v.1", "kb": 89, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 48, 152]}, {"n": "Sans nom", "c": [100, 152, 204]}]}, {"f": "CONTINENTAL", "kb": 34, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [255, 0, 255]}]}, {"f": "Culture_Spas", "kb": 167, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [230, 74, 22]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [178, 230, 178]}]}, {"f": "Cycles_Feutrier", "kb": 385, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [128, 128, 0]}]}, {"f": "cylindrical_hole", "kb": 5, "t": []}, {"f": "cylindrical_pocket", "kb": 5, "t": []}, {"f": "DRAPEAUX_CARREFOUR", "kb": 633, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [128, 128, 128]}]}, {"f": "Esth_tic_Center", "kb": 542, "t": [{"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "FIXATION_TROTINETTE_GLOBBER", "kb": 94, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [100, 152, 152]}, {"n": "Sans nom", "c": [204, 48, 48]}, {"n": "Sans nom", "c": [178, 230, 230]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Sans nom", "c": [126, 178, 178]}]}, {"f": "Flasque_19mm", "kb": 25, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [126, 178, 178]}]}, {"f": "Gravoply__p._1_5mm", "kb": 356, "t": [{"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [0, 128, 128]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Gravoply__p._1_5mm_v2TECI", "kb": 232, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [0, 128, 128]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Gravoply__p._1_5mm_v3TECI", "kb": 72, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [0, 128, 128]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "HighSociety", "kb": 153, "t": [{"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "La_Mie_de_Pain", "kb": 259, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}]}, {"f": "LETBOI", "kb": 113, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 0, 192]}]}, {"f": "LETDEC_PVC10_PVC19", "kb": 252, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "LETDEC_PVC30", "kb": 218, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 152, 152]}, {"n": "Sans nom", "c": [128, 128, 128]}]}, {"f": "Lettre_bo_tier_face_chant_PMMA_feuillure", "kb": 62, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 152, 152]}, {"n": "Sans nom", "c": [255, 152, 152]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [230, 74, 22]}, {"n": "Sans nom", "c": [100, 152, 255]}]}, {"f": "LMP_v.1", "kb": 82, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}]}, {"f": "LP_YAKI_Module_Box", "kb": 181, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "Market_Belv_d_re", "kb": 144, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [152, 204, 204]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [100, 152, 152]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [48, 204, 100]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "MARKET_LETDEC_PVC", "kb": 671, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [100, 152, 255]}]}, {"f": "MASTER", "kb": 320, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Tropical Pink", "c": [255, 100, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Neon Purple", "c": [204, 48, 255]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [74, 230, 178]}]}, {"f": "MASTER_S.02-2025", "kb": 294, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Sans nom", "c": [255, 100, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [204, 48, 255]}]}, {"f": "MASTER_S.02-2025-b", "kb": 293, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "Sans nom", "c": [255, 100, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [204, 48, 255]}]}, {"f": "MASTER_S.11-2025", "kb": 285, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [178, 230, 178]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [204, 255, 100]}, {"n": "Sans nom", "c": [152, 204, 100]}, {"n": "Sans nom", "c": [230, 200, 75]}, {"n": "Sans nom", "c": [204, 152, 255]}, {"n": "Sans nom", "c": [230, 74, 22]}]}, {"f": "Mobalpa", "kb": 14, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "Nikita_Beynost", "kb": 101, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [178, 230, 230]}, {"n": "Sans nom", "c": [255, 0, 255]}]}, {"f": "NIKITA_POD_EPOCH_241231", "kb": 30, "t": [{"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [100, 204, 152]}, {"n": "Sans nom", "c": [0, 128, 0]}]}, {"f": "NIKITA_SPINMASTER", "kb": 186, "t": [{"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [100, 255, 204]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [152, 255, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [0, 128, 128]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [255, 48, 152]}, {"n": "Sans nom", "c": [178, 178, 126]}, {"n": "Sans nom", "c": [152, 152, 100]}, {"n": "Sans nom", "c": [100, 255, 204]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [48, 204, 100]}, {"n": "Sans nom", "c": [204, 255, 100]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [255, 152, 204]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [178, 230, 74]}, {"n": "Sans nom", "c": [204, 100, 152]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [230, 178, 230]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [230, 126, 74]}]}, {"f": "Nouveau_Preset", "kb": 358, "t": [{"n": "PVC10", "c": [128, 128, 0]}, {"n": "PVC19", "c": [126, 178, 178]}, {"n": "Textes", "c": [192, 192, 192]}, {"n": "Chutes", "c": [255, 255, 0]}, {"n": "COMP3", "c": [128, 0, 192]}, {"n": "PMMA3", "c": [255, 128, 0]}, {"n": "Rainurage", "c": [0, 255, 255]}, {"n": "PVC30", "c": [100, 152, 152]}, {"n": "PVC19", "c": [152, 204, 204]}, {"n": "PVC5", "c": [178, 230, 230]}, {"n": "PVC3", "c": [152, 255, 255]}, {"n": "PMMA30", "c": [230, 178, 74]}, {"n": "PMMA15", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [98, 98, 0]}, {"n": "Sans nom", "c": [255, 152, 100]}, {"n": "PVC30", "c": [100, 152, 180]}, {"n": "PMMA5", "c": [230, 200, 100]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [178, 230, 178]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "MINT GREEN", "c": [153, 255, 153]}]}, {"f": "Office_du_B_timent_Garonne_Audition", "kb": 57, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [152, 255, 0]}, {"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [255, 0, 255]}]}, {"f": "OXBOW_PVC_30_19_avec_ADH", "kb": 384, "t": [{"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [100, 255, 204]}, {"n": "Sans nom", "c": [152, 152, 100]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [178, 230, 230]}, {"n": "Sans nom", "c": [0, 204, 255]}]}, {"f": "Philae", "kb": 483, "t": [{"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [74, 230, 178]}]}, {"f": "PHILAE_S.30-2024", "kb": 466, "t": [{"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [152, 204, 204]}]}, {"f": "ROUE_FORTUNE_NIKITA_S.38-2024", "kb": 83, "t": [{"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [74, 230, 74]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [152, 204, 100]}, {"n": "Sans nom", "c": [152, 255, 152]}, {"n": "Sans nom", "c": [74, 178, 126]}, {"n": "Sans nom", "c": [178, 230, 126]}, {"n": "Sans nom", "c": [178, 230, 74]}, {"n": "Sans nom", "c": [152, 204, 152]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [48, 204, 100]}]}, {"f": "SAP_PVC19", "kb": 358, "t": [{"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [192, 192, 192]}]}, {"f": "SARAGOSSE", "kb": 89, "t": [{"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [0, 128, 128]}]}, {"f": "SDIS82", "kb": 72, "t": [{"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}]}, {"f": "SIPA_Automobiles", "kb": 94, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [0, 0, 255]}]}, {"f": "Sonova_Ceret", "kb": 168, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [126, 178, 178]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "SONOVA_S.29-2024", "kb": 479, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 204, 0]}, {"n": "Sans nom", "c": [152, 204, 204]}]}, {"f": "Sonova_v.1a", "kb": 1206, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [0, 204, 255]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [178, 126, 126]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [204, 204, 100]}, {"n": "Sans nom", "c": [152, 255, 152]}, {"n": "Sans nom", "c": [204, 100, 152]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [0, 0, 255]}, {"n": "Sans nom", "c": [255, 204, 152]}, {"n": "Sans nom", "c": [0, 128, 128]}]}, {"f": "Sport_2000", "kb": 597, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 152, 152]}, {"n": "Sans nom", "c": [255, 152, 152]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [230, 74, 22]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [0, 0, 255]}]}, {"f": "TEMPLE_BAR", "kb": 70, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}]}, {"f": "TEST_STAN_CADRE_BOIS", "kb": 138, "t": [{"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 204, 255]}]}, {"f": "TOLTAB", "kb": 313, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}]}, {"f": "TOLTAB___LETBOI___LETDEC_COMP3", "kb": 62, "t": [{"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [128, 128, 128]}, {"n": "Sans nom", "c": [100, 100, 255]}, {"n": "Sans nom", "c": [100, 100, 255]}]}, {"f": "TOLTAB___LETBOI_v.1", "kb": 153, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [128, 128, 0]}]}, {"f": "TOLTAB___LETBOI_v.2", "kb": 140, "t": [{"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [100, 152, 255]}, {"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [152, 152, 255]}, {"n": "Sans nom", "c": [230, 178, 74]}, {"n": "Sans nom", "c": [178, 126, 74]}, {"n": "Sans nom", "c": [255, 152, 204]}, {"n": "Sans nom", "c": [230, 126, 74]}, {"n": "Sans nom", "c": [0, 128, 0]}, {"n": "Sans nom", "c": [100, 152, 152]}, {"n": "Sans nom", "c": [178, 230, 230]}, {"n": "Sans nom", "c": [128, 128, 0]}, {"n": "Sans nom", "c": [74, 230, 178]}, {"n": "Sans nom", "c": [74, 230, 178]}]}, {"f": "TOLTAB___PVC19", "kb": 561, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [0, 255, 255]}, {"n": "Sans nom", "c": [255, 0, 255]}, {"n": "Sans nom", "c": [126, 178, 178]}]}, {"f": "TOLTAB__vid_e_v.1", "kb": 350, "t": [{"n": "Sans nom", "c": [128, 0, 192]}, {"n": "Sans nom", "c": [255, 128, 0]}, {"n": "Sans nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [192, 192, 192]}, {"n": "Sans nom", "c": [0, 255, 255]}]}, {"f": "Truffaut", "kb": 23, "t": [{"n": "Pas de nom", "c": [255, 255, 0]}, {"n": "Sans nom", "c": [204, 255, 100]}, {"n": "Sans nom", "c": [152, 204, 152]}]}];
+  var fstate={q:'',g:'all',open:{}};
+  function fmatch(f){
+    var named=f.t.some(function(x){return x.n!=='Sans nom'&&x.n!=='Pas de nom'});
+    if(fstate.g==='master'&&!/master|nouveau_preset/i.test(f.f))return false;
+    if(fstate.g==='named'&&!named)return false;
+    if(!fstate.q)return true;
+    var q=fstate.q.toLowerCase().replace(/[-,;]/g,' ').replace(/\s+/g,' ').trim();
+    var hay=(f.f+' '+f.t.map(function(x){return x.n+' '+x.c.join(' ')}).join(' ')).toLowerCase().replace(/_/g,' ');
+    return hay.indexOf(q)>-1||f.f.toLowerCase().indexOf(q)>-1;
+  }
+  function frender(){
+    var rows=FILES.filter(fmatch);
+    $('#fcount').textContent=rows.length+' dossier'+(rows.length>1?'s':'')+' sur '+FILES.length;
+    $('#flist').innerHTML=rows.map(function(f,i){
+      var k=f.f,open=fstate.open[k]?' open':'';
+      var strip=f.t.map(function(x){return '<i style="background:rgb('+x.c.join(',')+')" title="'+esc(x.n)+' '+x.c.join(' - ')+'"></i>'}).join('');
+      var det='<table>'+f.t.map(function(x){var sn=(x.n==='Sans nom'||x.n==='Pas de nom');
+        return '<tr><td><span class="sw" style="display:block;background:rgb('+x.c.join(',')+')"></span></td><td class="nmc'+(sn?' sn':'')+'">'+(sn?'Sans nom':esc(x.n))+'</td><td class="rgb">'+x.c.join(' - ')+'</td></tr>'}).join('')+'</table>';
+      return '<div class="fcard'+open+'" data-k="'+esc(k)+'"><button type="button" aria-expanded="'+(!!open)+'"><span class="fn">'+esc(f.f.replace(/_/g,' '))+'<small>'+f.kb+' Ko</small></span><span class="strip">'+strip+'</span><span class="cnt">'+f.t.length+' couleur'+(f.t.length>1?'s':'')+'</span></button><div class="fdet">'+det+'</div></div>';
+    }).join('')||'<p class="count">Aucun dossier ne correspond.</p>';
+  }
+  $('#flist').addEventListener('click',function(e){
+    var card=e.target.closest('.fcard');if(!card||!e.target.closest('button'))return;
+    var k=card.dataset.k;fstate.open[k]=!fstate.open[k];card.classList.toggle('open',!!fstate.open[k]);
+    card.querySelector('button').setAttribute('aria-expanded',!!fstate.open[k]);
+  });
+  $('#fq').addEventListener('input',function(e){fstate.q=e.target.value;frender()});
+  $('#fseg').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;fstate.g=b.dataset.g;
+    Array.prototype.forEach.call($('#fseg').children,function(x){x.setAttribute('aria-pressed',x===b)});frender();
+  });
+  frender();
+
+  /* noms réels */
+  var ex=colors.filter(function(c){return c.named}).sort(function(a,b){return b.n-a.n});
+  $('#named-ex').innerHTML=ex.map(function(c){return '<span><i style="background:rgb('+c.rgb.join(',')+')"></i>'+esc(c.names.join(' · '))+'</span>'}).join('');
+
+  /* à trancher */
+  var items=[
+    ['PVC19 : 126-178-178 ou 178-230-230','126-178-178 est confirmé par DEC PVC19 Ø6. 178-230-230 est déjà PVC5, donc la note manuscrite est à vérifier.'],
+    ['Fenêtre des cercles : option 1 ou 2','1 = mémoire de la dernière couleur par diamètre. 2 = choix de la matière, il faut alors la couleur de perçage de chaque matière.'],
+    ['Identifier les couleurs sans nom fréquentes','178-126-74, 0-128-0, 255-152-100, 0-0-255, 230-126-74, 0-204-255, 74-178-126, 100-100-255, 98-98-0. Utilise les annotations du nuancier.'],
+    ['Supprimer les couleurs rares','Une vingtaine de couleurs ne servent que dans 1 ou 2 dossiers.'],
+    ['Doublons de noms','PVC19 existe en 126-178-178 et 152-204-204. PVC30 en 100-152-152 et 100-152-180. Garder lequel.'],
+    ['PETG','Absent de la palette, alors que le preset DEC PETG4 Ø6 existe sur ta feuille.'],
+    ['Renommer toute la palette à la manière de A.spc','Usinage, matière, outil, profondeur. À valider avec la méca avant tout script.'],
+    ['Import EPS : remettre le noir Corel en 0-0-0','Le réglage de test violet COMP3 est resté actif dans IMPORT_EPS_COULEUR.ps1.'],
+    ['Import EPS : tester le trait aller-retour','Sur une copie du dossier ShapeScript, avec 263002_MONTECH.eps.']
+  ];
+  var done={};try{done=JSON.parse(localStorage.getItem('pm-done')||'{}')}catch(e){}
+  $('#todo').innerHTML=items.map(function(it,i){return '<li><input type="checkbox" id="t'+i+'" '+(done['t'+i]?'checked':'')+'><label for="t'+i+'"><b>'+esc(it[0])+'</b><small>'+esc(it[1])+'</small></label></li>'}).join('');
+  $('#todo').addEventListener('change',function(e){done[e.target.id]=e.target.checked;try{localStorage.setItem('pm-done',JSON.stringify(done))}catch(err){}});
+
+  /* onglets */
+  var links=document.querySelectorAll('nav.tabs a');
+  var secs=Array.prototype.map.call(links,function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  function spy(){var y=window.scrollY+80,cur=0;secs.forEach(function(s,i){if(s.offsetTop<=y)cur=i});links.forEach(function(a,i){a.classList.toggle('on',i===cur)})}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
