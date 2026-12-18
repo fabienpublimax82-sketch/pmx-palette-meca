@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p17';
+var PMX_VERSION = 'p18';
 var PMX_JOURNAL = [
+  { v: 'p18', date: '18/12/2026', texte: 'Scripts : SONDE_COULEUR2 (parent des objets, etiquettes).' },
   { v: 'p17', date: '18/12/2026', texte: 'SONDE_COULEUR : Dim dans les boucles deplaces.' },
   { v: 'p16', date: '18/12/2026', texte: 'SONDE_COULEUR corrigee : mot reserve resume renomme.' },
   { v: 'p15', date: '18/12/2026', texte: 'Scripts : SONDE_COULEUR pour trouver comment lire la couleur d2019un objet.' },
