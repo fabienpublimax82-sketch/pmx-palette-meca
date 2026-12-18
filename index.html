@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p28">
+<link rel="stylesheet" href="css/style.css?v=p29">
 </head>
 <body>
 
@@ -30,11 +30,8 @@
 </header>
 <nav class="tabs" aria-label="Sections"><div class="wrap"><div>
   <a href="#nuancier" class="on">Nuancier</a>
-  <a href="#dossiers">Dossiers</a>
-  <a href="#trancher">À trancher</a>
-  <a href="#archive">Archive</a>
-  <a href="#scripts">Scripts</a>
   <a href="#fraises">Fraises</a>
+  <a href="#scripts">Scripts</a>
   <a href="#essais">Essais</a>
   <a href="#commandes">Commandes</a>
   <a href="#reglages">Réglages</a>
@@ -73,8 +70,11 @@
 
 <section id="reglages">
   <h2>Réglages</h2>
-  <p class="lede">Ce qui sert moins souvent : la palette recommandée, l'export vers Corel et TypeEdit, et les tableaux de référence.</p>
+  <p class="lede">Tout le reste : dossiers, points à trancher, palette recommandée, export, tableaux de référence et archive.</p>
   <div class="expgrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="expc"><div><b>Dossiers</b><small>Les dossiers de l'atelier et leurs couleurs.</small></div><a class="btn" href="#dossiers">Ouvrir</a></div>
+    <div class="expc"><div><b>À trancher</b><small>Les points qui attendent une décision.</small></div><a class="btn" href="#trancher">Ouvrir</a></div>
+    <div class="expc"><div><b>Archive</b><small>Les feuilles d'origine, imprimables.</small></div><a class="btn" href="#archive">Ouvrir</a></div>
     <div class="expc"><div><b>Recommandation</b><small>La palette que je recommande pour la méca.</small></div><a class="btn" href="#reco">Ouvrir</a></div>
     <div class="expc"><div><b>Export</b><small>CSV et palette Corel, pour utiliser les couleurs dans Corel et TypeEdit.</small></div><a class="btn" href="#export">Ouvrir</a></div>
     <div class="expc"><div><b>Noms des presets</b><small>La convention de noms lue dans les presets TypeEdit.</small></div><a class="btn" href="#noms">Ouvrir</a></div>
@@ -110,6 +110,7 @@
 </section>
 
 <section id="archive">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Archive</h2>
   <p class="lede">Les feuilles d'origine, rangées telles quelles. Touche une photo pour l'ouvrir en grand.</p>
   <div class="expc" style="margin-bottom:12px">
@@ -441,6 +442,7 @@
 </section>
 
 <section id="dossiers">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Dossiers</h2>
   <p class="lede">Un bloc par fichier .spc : les couleurs de sa table, dans l'ordre où le fichier les range. Clique pour voir le détail.</p>
   <div class="bar">
@@ -493,6 +495,7 @@
 </section>
 
 <section id="trancher">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>À trancher</h2>
   <p class="lede">Rien n'est codé avant ton GO. Coche ce qui est décidé, la coche reste sur ce navigateur.</p>
   <ul class="todo-list" id="todo"></ul>
@@ -809,7 +812,7 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
 
   /* onglets : une seule section visible à la fois (#nuancier, #dossiers…) */
   var links=document.querySelectorAll('nav.tabs a');
-  var SUB=['reco','export','noms','corel'];
+  var SUB=['reco','export','noms','corel','dossiers','trancher','archive'];
   var ids=Array.prototype.map.call(links,function(a){return a.getAttribute('href').slice(1)}).concat(SUB);
   function montrer(id,haut){
     if(ids.indexOf(id)<0)id=ids[0];
@@ -824,8 +827,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p28"></script>
+<script src="js/version.js?v=p29"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p28"></script>
+<script src="js/appli.js?v=p29"></script>
 </body>
 </html>
