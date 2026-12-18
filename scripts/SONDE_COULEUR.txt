@@ -15,7 +15,7 @@
 ' Unites internes de TypeEdit : metres.
 
 Dim zt, cv, ct, sz
-Dim sortie, resume, corps
+Dim sortie, synthese, corps
 
 Function Fmt(r)
   Dim s
@@ -268,26 +268,26 @@ Sub Main()
   corps = corps & "(" & nbf & " fichiers lus, " & nbl & " lignes gardees, 300 au maximum)" & vbCrLf
 
   ' ---- 6. ecriture du resultat ----
-  resume = "SONDE_COULEUR  " & Now & vbCrLf & _
+  synthese = "SONDE_COULEUR  " & Now & vbCrLf & _
     "Resultat : " & nbVar & " commande(s) donnent 3 valeurs differentes sur les rectangles rouge, vert, bleu." & vbCrLf
   If nbVar = 0 Then
-    resume = resume & "=> aucune lecture directe de la couleur trouvee dans cette liste. Voir la partie 5 (exemples) et les erreurs de la partie 2." & vbCrLf
+    synthese = synthese & "=> aucune lecture directe de la couleur trouvee dans cette liste. Voir la partie 5 (exemples) et les erreurs de la partie 2." & vbCrLf
   Else
-    resume = resume & "=> pistes marquees ** VARIE ** ci-dessous : a verifier avec ta selection (partie 4)." & vbCrLf
+    synthese = synthese & "=> pistes marquees ** VARIE ** ci-dessous : a verifier avec ta selection (partie 4)." & vbCrLf
   End If
-  resume = resume & vbCrLf
+  synthese = synthese & vbCrLf
 
   Set sh = CreateObject("WScript.Shell")
   sortie = sh.SpecialFolders("Desktop") & "\SONDE_COULEUR_RESULTAT.txt"
   On Error Resume Next
   Set f = fso.CreateTextFile(sortie, True, True)
-  f.Write resume & corps
+  f.Write synthese & corps
   f.Close
   If Err.Number <> 0 Then
     Err.Clear
     sortie = fso.GetSpecialFolder(2) & "\SONDE_COULEUR_RESULTAT.txt"
     Set f = fso.CreateTextFile(sortie, True, True)
-    f.Write resume & corps
+    f.Write synthese & corps
     f.Close
   End If
   On Error GoTo 0
