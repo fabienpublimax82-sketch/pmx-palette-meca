@@ -1,0 +1,313 @@
+' SONDE_COULEUR3 : derniere famille de pistes pour LIRE la couleur d'un objet. A LANCER SUR UN DOCUMENT DE TEST VIDE.
+' Cree 3 rectangles (rouge, vert, bleu) : un seul Ctrl+Z. Puis teste, dans cet ordre :
+'   A. CreatePropertyExtend (sans argument, 0, 1, 2, l'objet, texte vide) puis lecture rouge/vert/bleu sur ce qui revient ;
+'   B. GetTravail : GetColorTool, GetNbColorDispo, GetColorName ... ;
+'   D. presse-papiers : CopySelection puis liste des formats Windows (PowerShell) ;
+'   C. export : GetExpParams + ExportSelection2 vers le dossier SONDE3_EXPORT du Bureau (eps, dxf, pdf, svg, ai, plt),
+'      puis recherche de traces de couleur dans chaque fichier.
+' Le resultat s'ecrit AU FIL DE L'EAU dans SONDE_COULEUR3_RESULTAT.txt (Bureau) : meme si TypeEdit plante, le debut est garde.
+' ATTENTION : si une fenetre d'export s'ouvre, valide-la ou ferme-la, le script attend.
+' Unites internes : metres.
+
+Dim zt, pe, tp, tr, gChemin, gFso
+
+Function Fmt(r)
+  Dim s
+  On Error Resume Next
+  If IsObject(r) Then
+    Fmt = "<objet " & TypeName(r) & ">"
+    Exit Function
+  End If
+  If IsNull(r) Then
+    Fmt = "<null>"
+    Exit Function
+  End If
+  If IsEmpty(r) Then
+    Fmt = "<vide>"
+    Exit Function
+  End If
+  s = CStr(r)
+  If Len(s) > 40 Then s = Left(s, 40) & "..."
+  Fmt = TypeName(r) & ":" & s
+End Function
+
+Function Essai(expr)
+  Dim r, e1, e2
+  On Error Resume Next
+  Err.Clear
+  r = Eval(expr)
+  If Err.Number <> 0 Then
+    e1 = Err.Number
+    Err.Clear
+    Set r = Eval(expr)
+    If Err.Number <> 0 Then
+      e2 = Err.Description
+      Err.Clear
+      Essai = "ERR " & e1 & " " & Left(e2, 45)
+      Exit Function
+    End If
+  End If
+  Essai = Fmt(r)
+  Err.Clear
+End Function
+
+Function EstErreur(s)
+  EstErreur = (Left(s, 3) = "ERR")
+End Function
+
+Sub Ajoute(s)
+  Dim f
+  On Error Resume Next
+  Set f = gFso.OpenTextFile(gChemin, 8, True)
+  f.WriteLine s
+  f.Close
+End Sub
+
+Function MakePE(expr)
+  Dim v
+  On Error Resume Next
+  Err.Clear
+  Set pe = Nothing
+  Set pe = Eval(expr)
+  If Err.Number = 0 Then
+    If IsObject(pe) Then
+      If pe Is Nothing Then
+        MakePE = "Nothing"
+      Else
+        MakePE = "OBJ"
+      End If
+    Else
+      MakePE = "non-objet"
+    End If
+    Exit Function
+  End If
+  Err.Clear
+  v = Eval(expr)
+  If Err.Number <> 0 Then
+    MakePE = "ERR " & Err.Number & " " & Left(Err.Description, 45)
+    Err.Clear
+  Else
+    MakePE = "valeur " & Fmt(v)
+  End If
+End Function
+
+Function Lance(code)
+  On Error Resume Next
+  Err.Clear
+  ExecuteGlobal code
+  If Err.Number <> 0 Then
+    Lance = "ERR " & Err.Number & " " & Left(Err.Description, 60)
+    Err.Clear
+  Else
+    Lance = "OK (aucune erreur)"
+  End If
+End Function
+
+Sub Analyse(fichier)
+  Dim ts, txt, lignes, i, nb, rx, taille, l, suite
+  If Not gFso.FileExists(fichier) Then
+    Ajoute "   fichier NON cree"
+    Exit Sub
+  End If
+  taille = gFso.GetFile(fichier).Size
+  Ajoute "   fichier cree, taille " & taille & " octets"
+  If taille > 3000000 Then
+    Ajoute "   trop gros, non analyse"
+    Exit Sub
+  End If
+  On Error Resume Next
+  Set ts = gFso.OpenTextFile(fichier, 1, False)
+  txt = ts.ReadAll
+  ts.Close
+  If Err.Number <> 0 Then
+    Ajoute "   lecture texte impossible : " & Err.Description
+    Err.Clear
+    Exit Sub
+  End If
+  Ajoute "   debut : " & Replace(Replace(Left(txt, 100), vbCr, " "), vbLf, " ")
+  Set rx = CreateObject("VBScript.RegExp")
+  rx.IgnoreCase = True
+  rx.Pattern = "setrgbcolor|DeviceRGB|stroke|^\s*(62|420)\s*$|colou?r|^\s*[0-9.]+ [0-9.]+ [0-9.]+ (RG|rg)\s*$"
+  lignes = Split(txt, vbLf)
+  nb = 0
+  For i = 0 To UBound(lignes)
+    If nb < 15 Then
+      l = lignes(i)
+      If rx.Test(l) Then
+        suite = ""
+        If i < UBound(lignes) Then suite = lignes(i + 1)
+        Ajoute "   >> " & Left(Trim(l), 80) & "  /  " & Left(Trim(suite), 60)
+        nb = nb + 1
+      End If
+    End If
+  Next
+  If nb = 0 Then Ajoute "   aucune trace de couleur trouvee dans le texte"
+End Sub
+
+Sub Main()
+  Dim doc, lay, c, k, x0, cr, cg, cb, zr(2), rep, i, j, expr, v3(2), w, vars, noms, st(2), anyObj, nomsT
+  Dim sh, dossier, exts, e, fichier, att, code, rc, ex, cmd, sortie, desk
+  rep = InputScriptBox("DOCUMENT DE TEST VIDE ? Cree 3 rectangles, teste des commandes et exporte des fichiers dans le dossier SONDE3_EXPORT du Bureau. Si une fenetre d'export s'ouvre, valide-la. Taper OUI pour continuer.", "NON")
+  If UCase(Trim(rep)) <> "OUI" Then Exit Sub
+
+  Set gFso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  desk = sh.SpecialFolders("Desktop")
+  gChemin = desk & "\SONDE_COULEUR3_RESULTAT.txt"
+  On Error Resume Next
+  gFso.CreateTextFile(gChemin, True).Close
+  If Err.Number <> 0 Then
+    Err.Clear
+    gChemin = gFso.GetSpecialFolder(2) & "\SONDE_COULEUR3_RESULTAT.txt"
+    gFso.CreateTextFile(gChemin, True).Close
+  End If
+  On Error GoTo 0
+  Ajoute "SONDE_COULEUR3  " & Now
+
+  Set doc = GetDocument()
+  Set lay = doc.GetCurrentLayer()
+  cr = Array(255, 0, 0)
+  cg = Array(0, 255, 0)
+  cb = Array(0, 0, 255)
+  On Error Resume Next
+  doc.BeginCmd "SONDE_COULEUR3 : 3 rectangles"
+  For k = 0 To 2
+    x0 = k * 0.02
+    Set zr(k) = lay.CreateZoneNoAdd()
+    Set c = zr(k).CreateCourbe()
+    c.MoveTo x0, 0, 0
+    c.LineTo x0 + 0.01, 0, 0
+    c.LineTo x0 + 0.01, 0.01, 0
+    c.LineTo x0, 0.01, 0
+    c.Close
+    doc.CmdAdd lay, zr(k)
+    zr(k).SetColor cr(k), cg(k), cb(k)
+  Next
+  doc.EndCmd
+  doc.UpdateLayers
+  If Err.Number <> 0 Then
+    ShowValue "Creation des rectangles impossible : " & Err.Description
+    Exit Sub
+  End If
+  On Error GoTo 0
+
+  ' ---------- A. CreatePropertyExtend ----------
+  Ajoute ""
+  Ajoute "=== A. CreatePropertyExtend puis lecture rouge | vert | bleu (colonnes = 3 rectangles) ==="
+  vars = Array("zt.CreatePropertyExtend()", "zt.CreatePropertyExtend(0)", "zt.CreatePropertyExtend(1)", "zt.CreatePropertyExtend(2)", "zt.CreatePropertyExtend(zt)", "zt.CreatePropertyExtend("""")")
+  noms = Array("pe.GetRedColorPenThickness()", "pe.GetGreenColorPenThickness()", "pe.GetBlueColorPenThickness()", "pe.RedColorPenThickness", "pe.GreenColorPenThickness", "pe.BlueColorPenThickness", "pe.GetRedColorBrushFilling()", "pe.GetGreenColorBrushFilling()", "pe.GetBlueColorBrushFilling()", "pe.GetStylePenThickness()", "pe.GetValuePenThickness()")
+  For i = 0 To UBound(vars)
+    anyObj = False
+    For j = 0 To 2
+      Set zt = zr(j)
+      st(j) = MakePE(vars(i))
+      If st(j) = "OBJ" Then anyObj = True
+    Next
+    Ajoute vars(i) & " -> " & st(0) & " | " & st(1) & " | " & st(2)
+    If anyObj Then
+      For k = 0 To UBound(noms)
+        For j = 0 To 2
+          Set zt = zr(j)
+          If MakePE(vars(i)) = "OBJ" Then
+            v3(j) = Essai(noms(k))
+          Else
+            v3(j) = "(pas d'objet)"
+          End If
+        Next
+        w = ""
+        If (Not EstErreur(v3(0))) And (v3(0) <> v3(1) Or v3(1) <> v3(2)) Then w = "   ** VARIE **"
+        Ajoute "     " & noms(k) & " : " & v3(0) & " | " & v3(1) & " | " & v3(2) & w
+      Next
+    End If
+  Next
+
+  ' ---------- B. GetTravail ----------
+  Ajoute ""
+  Ajoute "=== B. GetTravail ==="
+  On Error Resume Next
+  Set tr = Nothing
+  Set tr = GetTravail()
+  If Err.Number <> 0 Then
+    Ajoute "GetTravail() : ERR " & Err.Number & " " & Err.Description
+    Err.Clear
+  End If
+  On Error GoTo 0
+  If IsObject(tr) Then
+    If Not (tr Is Nothing) Then
+      nomsT = Array("GetColorTool()", "GetNbColorDispo()", "GetColorName()", "GetNbColor()", "GetNbColors()", "GetListColor()", "GetColorList()", "GetColorTool(0)", "GetColorName(0)", "GetColorName(1)", "GetNbLayer()", "GetPere()")
+      For i = 0 To UBound(nomsT)
+        w = Essai("tr." & nomsT(i))
+        If Left(w, 7) <> "ERR 438" Then Ajoute "tr." & nomsT(i) & " : " & w
+      Next
+      Ajoute "(les commandes absentes ne sont pas listees)"
+    Else
+      Ajoute "GetTravail : Nothing"
+    End If
+  Else
+    Ajoute "GetTravail : pas un objet"
+  End If
+
+  ' ---------- D. presse-papiers ----------
+  Ajoute ""
+  Ajoute "=== D. PRESSE-PAPIERS apres SelectAll + CopySelection ==="
+  On Error Resume Next
+  SelectAll
+  CopySelection
+  If Err.Number <> 0 Then
+    Ajoute "SelectAll / CopySelection : ERR " & Err.Number & " " & Err.Description
+    Err.Clear
+  Else
+    Ajoute "SelectAll / CopySelection : OK"
+    cmd = "powershell -NoProfile -STA -WindowStyle Hidden -Command ""Add-Type -AssemblyName System.Windows.Forms; ([System.Windows.Forms.Clipboard]::GetDataObject().GetFormats()) -join ', '"""
+    Set ex = sh.Exec(cmd)
+    sortie = ex.StdOut.ReadAll()
+    Ajoute "formats Windows : " & Replace(Replace(sortie, vbCr, ""), vbLf, "")
+    sortie = ex.StdErr.ReadAll()
+    If Len(sortie) > 0 Then Ajoute "stderr : " & Left(sortie, 200)
+  End If
+  Err.Clear
+  On Error GoTo 0
+
+  ' ---------- C. export ----------
+  Ajoute ""
+  Ajoute "=== C. EXPORT (ExportSelection2) ==="
+  dossier = desk & "\SONDE3_EXPORT"
+  On Error Resume Next
+  If Not gFso.FolderExists(dossier) Then gFso.CreateFolder dossier
+  Err.Clear
+  SelectAll
+  Set tp = Nothing
+  Set tp = GetExpParams()
+  If Err.Number <> 0 Then
+    Ajoute "GetExpParams() : ERR " & Err.Number & " " & Err.Description
+    Err.Clear
+  Else
+    Ajoute "GetExpParams() : " & Fmt(tp)
+  End If
+  On Error GoTo 0
+  Ajoute "ExportSkipDlgParam = True : " & Lance("tp.ExportSkipDlgParam = True")
+  exts = Array("eps", "dxf", "pdf", "svg", "ai", "plt")
+  For i = 0 To UBound(exts)
+    e = exts(i)
+    fichier = dossier & "\t." & e
+    Ajoute "-- ." & e & " --"
+    For att = 1 To 2
+      If att = 1 Then
+        code = "ExportSelection2 """ & fichier & """, tp"
+      Else
+        code = "ExportSelection2 """ & fichier & """"
+      End If
+      Ajoute "   essai : " & code
+      rc = Lance(code)
+      Ajoute "   " & rc
+      If gFso.FileExists(fichier) Then Exit For
+    Next
+    Analyse fichier
+  Next
+
+  Ajoute ""
+  Ajoute "=== FIN ==="
+  ShowValue "SONDE_COULEUR3 terminee. Resultat : " & gChemin & "  Dossier des exports : " & dossier & "  Envoie le fichier resultat et les petits fichiers du dossier. Ctrl+Z pour retirer les 3 rectangles."
+End Sub
+
+Main
