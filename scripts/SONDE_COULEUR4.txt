@@ -1,0 +1,105 @@
+' SONDE_COULEUR4 : lit la couleur des objets par le PRESSE-PAPIERS. TypeEdit y depose un metafichier (EMF) qui contient
+' les couleurs de trait. Ce script copie la selection puis lance SONDE_COULEUR4.ps1 qui enregistre, dans le dossier
+' SONDE4_CLIP du Bureau : t.emf (le dessin), TypeEditZone.bin (donnees brutes), t.png (controle), log.txt (formats)
+' + objets.txt (boite englobante de chaque objet, pour associer plus tard un trace a un objet).
+' Choix 1 : cree d'abord 3 rectangles rouge, vert, bleu (un seul Ctrl+Z). Choix 2 : prend le document tel quel (SelectAll).
+' Ne modifie rien d'autre. Garder active l'option Visualiser > Couleur > Couleurs des contours.
+' A poser dans ShapeScript avec SONDE_COULEUR4.ps1. Unites internes : metres.
+
+Dim gFso
+
+Function Fmt(r)
+  On Error Resume Next
+  If IsObject(r) Then
+    Fmt = "<objet>"
+  ElseIf IsNull(r) Then
+    Fmt = "<null>"
+  ElseIf IsEmpty(r) Then
+    Fmt = ""
+  Else
+    Fmt = CStr(r)
+  End If
+End Function
+
+Sub Main()
+  Dim rep, doc, lay, c, k, x0, cr, cg, cb, zr(2), sh, desk, dossier, ps, cmd, ex, sortie, err2
+  Dim sel, n, i, zt, f, ligne
+  rep = InputScriptBox("1 = creer 3 rectangles rouge/vert/bleu puis copier (document de test). 2 = copier tout le document tel quel.", "1")
+  rep = Trim(rep)
+  If rep <> "1" And rep <> "2" Then Exit Sub
+
+  Set gFso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  desk = sh.SpecialFolders("Desktop")
+  dossier = desk & "\SONDE4_CLIP"
+  If Not gFso.FolderExists(dossier) Then gFso.CreateFolder dossier
+
+  Set doc = GetDocument()
+  Set lay = doc.GetCurrentLayer()
+  If rep = "1" Then
+    cr = Array(255, 0, 0)
+    cg = Array(0, 255, 0)
+    cb = Array(0, 0, 255)
+    On Error Resume Next
+    doc.BeginCmd "SONDE_COULEUR4 : 3 rectangles"
+    For k = 0 To 2
+      x0 = k * 0.02
+      Set zr(k) = lay.CreateZoneNoAdd()
+      Set c = zr(k).CreateCourbe()
+      c.MoveTo x0, 0, 0
+      c.LineTo x0 + 0.01, 0, 0
+      c.LineTo x0 + 0.01, 0.01, 0
+      c.LineTo x0, 0.01, 0
+      c.Close
+      doc.CmdAdd lay, zr(k)
+      zr(k).SetColor cr(k), cg(k), cb(k)
+    Next
+    doc.EndCmd
+    doc.UpdateLayers
+    If Err.Number <> 0 Then
+      ShowValue "Creation des rectangles impossible : " & Err.Description
+      Exit Sub
+    End If
+    On Error GoTo 0
+  End If
+
+  SelectAll
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+
+  ' boites englobantes des objets (ordre de la selection)
+  On Error Resume Next
+  Set f = gFso.CreateTextFile(dossier & "\objets.txt", True)
+  f.WriteLine "index;minX;minY;maxX;maxY (metres)"
+  For i = 0 To n - 1
+    Set zt = Nothing
+    Set zt = sel.GetZone(i)
+    ligne = i & ";" & Fmt(zt.GetPtMinX()) & ";" & Fmt(zt.GetPtMinY()) & ";" & Fmt(zt.GetPtMaxX()) & ";" & Fmt(zt.GetPtMaxY())
+    f.WriteLine ligne
+  Next
+  f.Close
+  Err.Clear
+  On Error GoTo 0
+
+  CopySelection
+
+  ps = GetAppRoot & "\ShapeScript\SONDE_COULEUR4.ps1"
+  If Not gFso.FileExists(ps) Then
+    ShowValue "Fichier manquant : " & ps & "  Pose SONDE_COULEUR4.ps1 dans ShapeScript."
+    Exit Sub
+  End If
+  cmd = "powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & dossier & """"
+  On Error Resume Next
+  Set ex = sh.Exec(cmd)
+  sortie = ex.StdOut.ReadAll()
+  err2 = ex.StdErr.ReadAll()
+  On Error GoTo 0
+  If Len(err2) > 0 Then
+    Set f = gFso.CreateTextFile(dossier & "\erreur_powershell.txt", True)
+    f.Write err2
+    f.Close
+  End If
+  ShowValue "SONDE_COULEUR4 terminee (" & n & " objet(s) copie(s)). Dossier : " & dossier & "  Envoie-moi tout le contenu de ce dossier. Si l'objet de test a ete cree : Ctrl+Z pour le retirer."
+End Sub
+
+Main

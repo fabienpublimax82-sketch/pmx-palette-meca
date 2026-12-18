@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p20">
+<link rel="stylesheet" href="css/style.css?v=p21">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
   <h2>Scripts et icônes</h2>
   <p class="lede">Tous les scripts TypeEdit (ShapeScript) du projet, avec leurs icônes. À déposer dans le dossier ShapeScript. Un script qui a un fichier <code>.ps1</code> a besoin de lui dans le même dossier.</p>
   <div class="expc" style="margin-bottom:12px">
-    <div><b>Tout télécharger</b><small>Les 12 fichiers dans un seul .zip. Les 4 icônes se téléchargent plus bas.</small></div>
+    <div><b>Tout télécharger</b><small>Les 14 fichiers dans un seul .zip. Les 4 icônes se téléchargent plus bas.</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="scripts-publimax.zip" download>Scripts (.zip)</a></div>
   </div>
   <div id="scr-list"></div>
@@ -124,6 +124,7 @@
   <script>
   (function(){
     var S=[
+      {g:'À lancer',t:'SONDE_COULEUR4',d:'Lit la couleur des objets par le presse-papiers : TypeEdit y dépose un dessin vectoriel (EMF) qui contient les couleurs de trait. Le script copie la sélection et enregistre ce dessin, les données brutes et les boîtes englobantes dans le dossier SONDE4_CLIP du Bureau.',f:['SONDE_COULEUR4.txt','SONDE_COULEUR4.ps1'],e:'Nouvelle, pas encore essayée. Les 2 fichiers dans ShapeScript. Choix 1 : crée 3 rectangles (un Ctrl+Z). Choix 2 : prend le document tel quel.'},
       {g:'À lancer',t:'SONDE_COULEUR3',d:'Dernières pistes pour lire la couleur d\u2019un objet : objet de propriétés graphiques, couleurs de la plaque de travail, presse-papiers, et export vers fichiers (eps, dxf, pdf, svg, ai, plt) relus à la recherche de couleurs.',f:['SONDE_COULEUR3.txt'],e:'Nouvelle, pas encore essayée. Document de test VIDE. Dossier SONDE3_EXPORT créé sur le Bureau. Le résultat s\u2019écrit au fil de l\u2019eau. Un seul Ctrl+Z retire les rectangles.'},
       {g:'À lancer',t:'ETIQUETTES_TEST',d:'Marque des rectangles avec une étiquette couleur (mode 1), puis compte les objets par étiquette dans tout le document (mode 2). Sert à vérifier que l\u2019étiquette survit au copier-coller, au déplacement et à la sauvegarde.',f:['ETIQUETTES_TEST.txt'],e:'Nouveau, pas encore essayé. Document de test. Un seul Ctrl+Z retire les rectangles du mode 1.'},
       {g:'À lancer',t:'SONDE_COULEUR2',d:'Suite de la sonde couleur. Regarde le parent d\u2019un objet (plan, document) et teste si on peut poser une étiquette sur un objet puis la relire. Résultat sur le Bureau.',f:['SONDE_COULEUR2.txt'],e:'Nouvelle, pas encore essayée. Document de test vide. Un seul Ctrl+Z retire les 3 rectangles.'},
@@ -543,8 +544,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p20"></script>
+<script src="js/version.js?v=p21"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p20"></script>
+<script src="js/appli.js?v=p21"></script>
 </body>
 </html>
