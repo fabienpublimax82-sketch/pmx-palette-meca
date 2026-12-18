@@ -1,0 +1,334 @@
+' SONDE_COULEUR : cherche une commande qui LIT la couleur d'un objet (TypeEdit V14, ShapeScript).
+' A LANCER SUR UN DOCUMENT DE TEST VIDE (elle cree 3 petits rectangles : rouge, vert, bleu).
+'  1. cree 3 rectangles de 10 mm colores par SetColor : rouge, vert, bleu (un seul Ctrl+Z les retire) ;
+'  2. essaie une liste de commandes "Get..." (sans argument) sur le rectangle, sa courbe et son contour ;
+'  3. essaie GetPropertyValue avec des noms de proprietes possibles, et avec des numeros ;
+'  4. une commande qui donne 3 valeurs DIFFERENTES sur les 3 rectangles est une piste : marquee "** VARIE **" ;
+'  5. si des objets sont selectionnes avant le lancement, les pistes sont aussi lues sur eux (jusqu'a 12),
+'     pour comparer avec les couleurs que tu connais ;
+'  6. recopie aussi, depuis les fichiers texte du dossier TypeEdit, les lignes qui parlent de couleur,
+'     de proprietes ou d'export (exemples Gravotech), pour voir comment ils s'en servent.
+' Aucune commande qui modifie est appelee, a part SetColor sur les 3 rectangles crees par la sonde.
+' Resultat : SONDE_COULEUR_RESULTAT.txt sur le Bureau.
+' Risque : un nom de commande inconnu donne une erreur et est simplement note. Un plantage reste possible
+' (BeginCmd + CutSelection en a deja provoque un) : ne rien avoir d'important d'ouvert.
+' Unites internes de TypeEdit : metres.
+
+Dim zt, cv, ct, sz
+Dim sortie, resume, corps
+
+Function Fmt(r)
+  Dim s
+  On Error Resume Next
+  If IsObject(r) Then
+    Fmt = "<objet " & TypeName(r) & ">"
+    Exit Function
+  End If
+  If IsNull(r) Then
+    Fmt = "<null>"
+    Exit Function
+  End If
+  If IsEmpty(r) Then
+    Fmt = "<vide>"
+    Exit Function
+  End If
+  s = CStr(r)
+  If Len(s) > 40 Then s = Left(s, 40) & "..."
+  Fmt = TypeName(r) & ":" & s
+End Function
+
+' Evalue une expression (ex : "zt.GetCouleur()") et rend son resultat sous forme de texte.
+' Les erreurs sont rendues sous la forme "ERR numero description".
+Function Essai(expr)
+  Dim r, e1, e2
+  On Error Resume Next
+  Err.Clear
+  r = Eval(expr)
+  If Err.Number <> 0 Then
+    e1 = Err.Number
+    Err.Clear
+    Set r = Eval(expr)
+    If Err.Number <> 0 Then
+      e2 = Err.Description
+      Err.Clear
+      Essai = "ERR " & e1 & " " & Left(e2, 45)
+      Exit Function
+    End If
+  End If
+  Essai = Fmt(r)
+  Err.Clear
+End Function
+
+Function EstErreur(s)
+  EstErreur = (Left(s, 3) = "ERR")
+End Function
+
+' Pose un nom d'objet dans les variables globales : 1 = zone, 2 = courbe, 3 = contour
+Function NomObj(k)
+  If k = 1 Then
+    NomObj = "zone"
+  ElseIf k = 2 Then
+    NomObj = "courbe"
+  Else
+    NomObj = "contour"
+  End If
+End Function
+
+Function VarObj(k)
+  If k = 1 Then
+    VarObj = "zt"
+  ElseIf k = 2 Then
+    VarObj = "cv"
+  Else
+    VarObj = "ct"
+  End If
+End Function
+
+Sub Main()
+  Dim doc, lay, sel, n, i, j, k, z(3), cr, cg, cb, x0, c
+  Dim noms, nomsVal, expr, rA, rB, rC, ligne, nbVar, piste(400), nbPiste, np, nv
+  Dim fso, f, sh, root
+
+  Dim rep0
+  rep0 = InputScriptBox("DOCUMENT DE TEST ? La sonde cree 3 rectangles (rouge, vert, bleu). Taper OUI pour continuer.", "NON")
+  If UCase(Trim(rep0)) <> "OUI" Then Exit Sub
+
+  Set doc = GetDocument()
+  Set lay = doc.GetCurrentLayer()
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+  Dim zsel(12), nsel
+  nsel = 0
+  For i = 0 To n - 1
+    If nsel < 12 Then
+      Set zsel(nsel) = sel.GetZone(i)
+      nsel = nsel + 1
+    End If
+  Next
+
+  ' ---- 1. trois rectangles de couleurs connues ----
+  cr = Array(255, 0, 0)
+  cg = Array(0, 255, 0)
+  cb = Array(0, 0, 255)
+  On Error Resume Next
+  doc.BeginCmd "SONDE_COULEUR : 3 rectangles"
+  For k = 0 To 2
+    x0 = k * 0.02
+    Set z(k) = lay.CreateZoneNoAdd()
+    Set c = z(k).CreateCourbe()
+    c.MoveTo x0, 0, 0
+    c.LineTo x0 + 0.01, 0, 0
+    c.LineTo x0 + 0.01, 0.01, 0
+    c.LineTo x0, 0.01, 0
+    c.Close
+    doc.CmdAdd lay, z(k)
+    z(k).SetColor cr(k), cg(k), cb(k)
+  Next
+  doc.EndCmd
+  doc.UpdateLayers
+  If Err.Number <> 0 Then
+    ShowValue "Creation des rectangles impossible : " & Err.Description
+    Exit Sub
+  End If
+  On Error GoTo 0
+
+  ' ---- 2. liste des commandes sans argument ----
+  noms = Array("GetColor", "GetCouleur", "GetColorRGB", "GetRGB", "GetPenColor", "GetColorPen", "GetCouleurPen", _
+    "GetCouleurContour", "GetContourColor", "GetLineColor", "GetRed", "GetGreen", "GetBlue", _
+    "GetRedColorPenThickness", "GetGreenColorPenThickness", "GetBlueColorPenThickness", _
+    "GetStylePenThickness", "GetValuePenThickness", "GetPen", "GetStylePen", "GetPropertyExtend", _
+    "GetAttribExtend", "GetGraphicProperty", "GetGraphicProperties", "GetNBProperties", "GetPere", _
+    "GetName", "GetType", "GetLayerName", "GetCalque", "GetObDaoInfo", "GetColorRule", "GetPropertyColorRule", _
+    "GetCouleurRemplissage", "GetBrushColor", "GetFillColor", "GetPresetName", "GetUsinage", "GetMachining", _
+    "GetTool", "GetOutil", "GetScriptIdentifier", "GetIdentifier", "GetID", "GetIndex", "GetValue")
+  corps = ""
+  nbPiste = 0
+  nbVar = 0
+  corps = corps & "=== 2. COMMANDES SANS ARGUMENT (colonnes : rouge | vert | bleu) ===" & vbCrLf
+  For k = 1 To 3
+    For i = 0 To UBound(noms)
+      Set zt = z(0) : rA = ""
+      expr = ""
+      Dim v3(2)
+      For j = 0 To 2
+        Set zt = z(j)
+        On Error Resume Next
+        Set cv = zt.GetCourbe(0)
+        Set ct = cv.GetContour(0)
+        On Error GoTo 0
+        expr = VarObj(k) & "." & noms(i) & "()"
+        v3(j) = Essai(expr)
+      Next
+      ligne = NomObj(k) & "." & noms(i) & " : " & v3(0) & " | " & v3(1) & " | " & v3(2)
+      If (Not EstErreur(v3(0))) And (Not EstErreur(v3(1))) And (Not EstErreur(v3(2))) Then
+        If v3(0) <> v3(1) Or v3(1) <> v3(2) Then
+          ligne = ligne & "   ** VARIE **"
+          nbVar = nbVar + 1
+          piste(nbPiste) = "@" & Mid(VarObj(k), 1) & "|" & noms(i) & "|()"
+          nbPiste = nbPiste + 1
+        Else
+          ligne = ligne & "   (existe, meme valeur)"
+        End If
+        corps = corps & ligne & vbCrLf
+      ElseIf Not (Left(v3(0), 7) = "ERR 438" Or Left(v3(0), 7) = "ERR 450") Then
+        corps = corps & ligne & "   (erreur autre que 'inconnu')" & vbCrLf
+      End If
+    Next
+  Next
+  corps = corps & vbCrLf
+
+  ' ---- 3. GetPropertyValue (noms puis numeros) ----
+  corps = corps & "=== 3. GetPropertyValue ===" & vbCrLf
+  Set zt = z(0)
+  corps = corps & "GetNBProperties = " & Essai("zt.GetNBProperties()") & vbCrLf
+  nomsVal = Array("Color", "Couleur", "PenColor", "ColorPen", "Colour", "RGB", "CouleurContour", "ContourColor", _
+    "LineColor", "Red", "Green", "Blue", "RedColorPenThickness", "GreenColorPenThickness", "BlueColorPenThickness", _
+    "StylePenThickness", "ValuePenThickness", "Pen", "Name", "Nom", "Layer", "Calque", "Type", "Epaisseur", _
+    "Thickness", "Fill", "FillColor", "Id", "Presentation", "Decoupe", "Machining", "Usinage")
+  For i = 0 To UBound(nomsVal)
+    For j = 0 To 2
+      Set zt = z(j)
+      v3(j) = Essai("zt.GetPropertyValue(""" & nomsVal(i) & """)")
+    Next
+    ligne = "GetPropertyValue(""" & nomsVal(i) & """) : " & v3(0) & " | " & v3(1) & " | " & v3(2)
+    If (Not EstErreur(v3(0))) And (Not EstErreur(v3(1))) And (Not EstErreur(v3(2))) Then
+      If v3(0) <> v3(1) Or v3(1) <> v3(2) Then
+        ligne = ligne & "   ** VARIE **"
+        nbVar = nbVar + 1
+        piste(nbPiste) = "@zt|GetPropertyValue|(""" & nomsVal(i) & """)"
+        nbPiste = nbPiste + 1
+      Else
+        ligne = ligne & "   (existe, meme valeur)"
+      End If
+      corps = corps & ligne & vbCrLf
+    ElseIf Not (Left(v3(0), 7) = "ERR 438" Or Left(v3(0), 7) = "ERR 450") Then
+      corps = corps & ligne & "   (erreur : " & v3(0) & ")" & vbCrLf
+    End If
+  Next
+  For i = 0 To 30
+    For j = 0 To 2
+      Set zt = z(j)
+      v3(j) = Essai("zt.GetPropertyValue(" & i & ")")
+    Next
+    ligne = "GetPropertyValue(" & i & ") : " & v3(0) & " | " & v3(1) & " | " & v3(2)
+    If (Not EstErreur(v3(0))) And (Not EstErreur(v3(1))) And (Not EstErreur(v3(2))) Then
+      If v3(0) <> v3(1) Or v3(1) <> v3(2) Then
+        ligne = ligne & "   ** VARIE **"
+        nbVar = nbVar + 1
+        piste(nbPiste) = "@zt|GetPropertyValue|(" & i & ")"
+        nbPiste = nbPiste + 1
+      End If
+      corps = corps & ligne & vbCrLf
+    ElseIf i < 3 Then
+      corps = corps & ligne & vbCrLf
+    End If
+  Next
+  corps = corps & vbCrLf
+
+  ' ---- 4. les pistes lues sur les objets selectionnes avant le lancement ----
+  corps = corps & "=== 4. PISTES LUES SUR TA SELECTION (" & nsel & " objet(s)) ===" & vbCrLf
+  If nbPiste = 0 Then
+    corps = corps & "Aucune piste n'a donne 3 valeurs differentes." & vbCrLf
+  ElseIf nsel = 0 Then
+    corps = corps & "Rien n'etait selectionne au lancement : selectionne des objets de couleurs connues et relance." & vbCrLf
+  Else
+    For np = 0 To nbPiste - 1
+      Dim p
+      p = Split(piste(np), "|")
+      corps = corps & "-- " & Mid(p(0), 2) & "." & p(1) & p(2) & vbCrLf
+      For i = 0 To nsel - 1
+        Set zt = zsel(i)
+        On Error Resume Next
+        Set cv = zt.GetCourbe(0)
+        Set ct = cv.GetContour(0)
+        On Error GoTo 0
+        expr = Mid(p(0), 2) & "." & p(1) & p(2)
+        corps = corps & "   objet " & (i + 1) & " : " & Essai(expr) & vbCrLf
+      Next
+    Next
+  End If
+  corps = corps & vbCrLf
+
+  ' ---- 5. lignes des fichiers texte du dossier TypeEdit qui parlent de couleur, proprietes, export ----
+  corps = corps & "=== 5. LIGNES DES EXEMPLES (couleur, proprietes, export) ===" & vbCrLf
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  root = ""
+  On Error Resume Next
+  root = GetAppRoot()
+  On Error GoTo 0
+  If Len(root) = 0 Or Not fso.FolderExists(root) Then root = "C:\TypeEdit_V14-LaserType_V14"
+  corps = corps & "Dossier lu : " & root & vbCrLf
+  Dim rx, nbl, nbf
+  Set rx = CreateObject("VBScript.RegExp")
+  rx.IgnoreCase = True
+  rx.Global = False
+  rx.Pattern = "GetPropertyValue|SetProperty|GetNBProperties|PropertyExtend|GraphicProperty|ExportSelection2|GetExpParams|GetColor|SetColor|Couleur|PenThickness|ColorRule|SelectByColor"
+  nbl = 0 : nbf = 0
+  Call ScanDossier(fso, fso.GetFolder(root), rx, nbl, nbf)
+  corps = corps & "(" & nbf & " fichiers lus, " & nbl & " lignes gardees, 300 au maximum)" & vbCrLf
+
+  ' ---- 6. ecriture du resultat ----
+  resume = "SONDE_COULEUR  " & Now & vbCrLf & _
+    "Resultat : " & nbVar & " commande(s) donnent 3 valeurs differentes sur les rectangles rouge, vert, bleu." & vbCrLf
+  If nbVar = 0 Then
+    resume = resume & "=> aucune lecture directe de la couleur trouvee dans cette liste. Voir la partie 5 (exemples) et les erreurs de la partie 2." & vbCrLf
+  Else
+    resume = resume & "=> pistes marquees ** VARIE ** ci-dessous : a verifier avec ta selection (partie 4)." & vbCrLf
+  End If
+  resume = resume & vbCrLf
+
+  Set sh = CreateObject("WScript.Shell")
+  sortie = sh.SpecialFolders("Desktop") & "\SONDE_COULEUR_RESULTAT.txt"
+  On Error Resume Next
+  Set f = fso.CreateTextFile(sortie, True, True)
+  f.Write resume & corps
+  f.Close
+  If Err.Number <> 0 Then
+    Err.Clear
+    sortie = fso.GetSpecialFolder(2) & "\SONDE_COULEUR_RESULTAT.txt"
+    Set f = fso.CreateTextFile(sortie, True, True)
+    f.Write resume & corps
+    f.Close
+  End If
+  On Error GoTo 0
+
+  ShowValue "SONDE_COULEUR terminee." & vbCrLf & nbVar & " piste(s) ** VARIE **." & vbCrLf & "Resultat : " & sortie & vbCrLf & "Envoie ce fichier. Ctrl+Z pour retirer les 3 rectangles."
+End Sub
+
+' Parcourt le dossier et copie dans "corps" les lignes interessantes des fichiers .txt .sme .sli
+Sub ScanDossier(fso, dossier, rx, nbl, nbf)
+  Dim fi, sub1, ext, ts, ligne, no, lire
+  If nbl >= 300 Then Exit Sub
+  On Error Resume Next
+  For Each fi In dossier.Files
+    If nbl >= 300 Then Exit For
+    ext = LCase(fso.GetExtensionName(fi.Name))
+    If (ext = "txt" Or ext = "sme" Or ext = "sli") And fi.Size < 2000000 Then
+      If InStr(1, fi.Name, "SONDE_COULEUR", 1) = 0 Then
+        nbf = nbf + 1
+        Set ts = fso.OpenTextFile(fi.Path, 1, False, -2)
+        no = 0
+        Do While Not ts.AtEndOfStream
+          ligne = ts.ReadLine
+          no = no + 1
+          If Len(ligne) < 400 Then
+            If rx.Test(ligne) Then
+              If nbl < 300 Then
+                corps = corps & fi.Name & " (" & no & ") : " & Left(Trim(ligne), 170) & vbCrLf
+                nbl = nbl + 1
+              End If
+            End If
+          End If
+        Loop
+        ts.Close
+      End If
+    End If
+    Err.Clear
+  Next
+  For Each sub1 In dossier.SubFolders
+    If nbl >= 300 Then Exit For
+    Call ScanDossier(fso, sub1, rx, nbl, nbf)
+  Next
+End Sub
+
+Main
