@@ -1,0 +1,117 @@
+' COULEURS_OBJETS : lit la couleur de TOUS les objets (ou de la selection) et la colle sur chaque objet
+' comme etiquette PMX_COL = "R,G,B". Principe : TypeEdit depose un dessin (EMF) dans le presse-papiers quand on copie ;
+' COULEURS_OBJETS.ps1 le lit et associe chaque trace a son objet par sa boite englobante.
+' Ne change pas le dessin : seules les etiquettes sont ajoutees (pas de Ctrl+Z, l'etiquette n'est pas annulable).
+' A poser dans ShapeScript avec COULEURS_OBJETS.ps1. Garder active Visualiser > Couleur > Couleurs des contours.
+' Resultat : message + COULEURS_OBJETS_RESULTAT.txt sur le Bureau. Unites internes : metres.
+
+Dim gFso
+
+Function Pt(x)
+  On Error Resume Next
+  Pt = Replace(CStr(x), ",", ".")
+End Function
+
+Sub Main()
+  Dim rep, doc, sel, n, i, zt, sh, desk, tmp, dossier, f, ps, cmd, ex, err2, lignes, ligne, t, cle, nbTag, nbSans
+  Dim d, ks, msg, ts, chemin, ligneLog
+  rep = InputScriptBox("1 = lire les couleurs de TOUT le document. 2 = lire celles de la SELECTION actuelle. Le dessin n'est pas modifie : une etiquette PMX_COL est ajoutee a chaque objet.", "1")
+  rep = Trim(rep)
+  If rep <> "1" And rep <> "2" Then Exit Sub
+
+  Set gFso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  desk = sh.SpecialFolders("Desktop")
+  tmp = gFso.GetSpecialFolder(2)
+  dossier = tmp & "\couleurs_objets"
+  If Not gFso.FolderExists(dossier) Then gFso.CreateFolder dossier
+
+  If rep = "1" Then SelectAll
+  Set doc = GetDocument()
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+  If n = 0 Then
+    ShowValue "Rien a analyser : aucun objet dans la selection."
+    Exit Sub
+  End If
+
+  ' boites englobantes, dans l'ordre de la selection
+  Set f = gFso.CreateTextFile(dossier & "\objets.txt", True)
+  f.WriteLine "index;minX;minY;maxX;maxY"
+  For i = 0 To n - 1
+    Set zt = sel.GetZone(i)
+    f.WriteLine i & ";" & Pt(zt.GetPtMinX()) & ";" & Pt(zt.GetPtMinY()) & ";" & Pt(zt.GetPtMaxX()) & ";" & Pt(zt.GetPtMaxY())
+  Next
+  f.Close
+
+  CopySelection
+
+  ps = GetAppRoot & "\ShapeScript\COULEURS_OBJETS.ps1"
+  If Not gFso.FileExists(ps) Then
+    ShowValue "Fichier manquant : " & ps & "  Pose COULEURS_OBJETS.ps1 dans ShapeScript."
+    Exit Sub
+  End If
+  If gFso.FileExists(dossier & "\couleurs.txt") Then gFso.DeleteFile dossier & "\couleurs.txt", True
+  cmd = "powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & dossier & """"
+  On Error Resume Next
+  Set ex = sh.Exec(cmd)
+  ex.StdOut.ReadAll
+  err2 = ex.StdErr.ReadAll()
+  On Error GoTo 0
+
+  If Not gFso.FileExists(dossier & "\couleurs.txt") Then
+    ligneLog = ""
+    If gFso.FileExists(dossier & "\log.txt") Then
+      Set ts = gFso.OpenTextFile(dossier & "\log.txt", 1, False)
+      ligneLog = ts.ReadAll
+      ts.Close
+    End If
+    ShowValue "Lecture des couleurs impossible. Journal : " & dossier & "\log.txt  " & Left(ligneLog, 300) & " " & Left(err2, 200)
+    Exit Sub
+  End If
+
+  Set d = CreateObject("Scripting.Dictionary")
+  nbTag = 0
+  nbSans = 0
+  Set ts = gFso.OpenTextFile(dossier & "\couleurs.txt", 1, False)
+  Do While Not ts.AtEndOfStream
+    ligne = Trim(ts.ReadLine)
+    If Len(ligne) > 0 Then
+      t = Split(ligne, ";")
+      If UBound(t) >= 3 Then
+        If t(1) = "-" Then
+          nbSans = nbSans + 1
+        Else
+          i = CLng(t(0))
+          cle = t(1) & "," & t(2) & "," & t(3)
+          If i >= 0 And i < n Then
+            Set zt = sel.GetZone(i)
+            zt.SetProperty "PMX_COL", cle
+            nbTag = nbTag + 1
+            If d.Exists(cle) Then
+              d(cle) = d(cle) + 1
+            Else
+              d.Add cle, 1
+            End If
+          End If
+        End If
+      End If
+    End If
+  Loop
+  ts.Close
+
+  msg = n & " objet(s) analyse(s) : " & nbTag & " etiquete(s), " & nbSans & " sans trace lisible." & vbCrLf
+  ks = d.Keys
+  For i = 0 To d.Count - 1
+    msg = msg & ks(i) & " : " & d(ks(i)) & vbCrLf
+  Next
+  chemin = desk & "\COULEURS_OBJETS_RESULTAT.txt"
+  On Error Resume Next
+  Set f = gFso.CreateTextFile(chemin, True)
+  f.Write "COULEURS_OBJETS  " & Now & vbCrLf & msg
+  f.Close
+  On Error GoTo 0
+  ShowValue msg
+End Sub
+
+Main
