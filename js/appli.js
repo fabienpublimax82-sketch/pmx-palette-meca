@@ -101,17 +101,17 @@
       '<li>Touche <strong>Partager</strong> (le carré avec la flèche vers le haut).</li>' +
       '<li>Choisis <strong>« Sur l\'écran d\'accueil »</strong>, puis <strong>Ajouter</strong>.</li></ol>';
     if (estAndroid) return '<p>Ouvre le menu <strong>⋮</strong> de Chrome, puis <strong>« Installer l\'application »</strong> ou <strong>« Ajouter à l\'écran d\'accueil »</strong>.</p>';
-    return '<p>Dans Chrome ou Edge, clique sur l\'icône <strong>Installer</strong> à droite de la barre d\'adresse (ou menu ⋮ › « Installer Palette méca »).</p>';
+    return '<p>Dans Chrome ou Edge, clique sur l\'icône <strong>Installer</strong> à droite de la barre d\'adresse (ou menu ⋮ › « Installer Méca numérique »).</p>';
   }
   function blocDesinstaller() {
     if (estIOS) return 'Appui long sur l\'icône Palette › <strong>Supprimer l\'app</strong>.';
     if (estAndroid) return 'Appui long sur l\'icône Palette › <strong>Désinstaller</strong> (ou glisser vers « Désinstaller »).';
-    return 'Ouvre l\'appli installée, menu <strong>⋮</strong> en haut à droite › <strong>Désinstaller Palette méca</strong>. Ou dans Chrome : <code>chrome://apps</code>, clic droit › Supprimer.';
+    return 'Ouvre l\'appli installée, menu <strong>⋮</strong> en haut à droite › <strong>Désinstaller Méca numérique</strong>. Ou dans Chrome : <code>chrome://apps</code>, clic droit › Supprimer.';
   }
 
   function contenu() {
     var maj = versionEnLigne && versionEnLigne !== VERSION;
-    return '<div class="appli-entete"><img src="palette-192.png" alt=""><div><strong>Palette méca</strong>' +
+    return '<div class="appli-entete"><img src="palette-192.png" alt=""><div><strong>Méca numérique</strong>' +
       '<span>Version ' + esc(VERSION) + (maj ? ' · <b class="attente">' + esc(versionEnLigne) + ' disponible</b>' : '') + '</span></div>' +
       '<button class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>' +
 
@@ -184,7 +184,7 @@
     if (act === 'maj') return mettreAJour();
     if (act === 'partager') {
       if (navigator.share) {
-        navigator.share({ title: 'Palette méca', text: 'Couleurs d\'usinage TypeEdit de l\'atelier Publimax', url: lienApp() })
+        navigator.share({ title: 'Méca numérique', text: 'Couleurs d\'usinage TypeEdit de l\'atelier Publimax', url: lienApp() })
           .catch(function () { /* partage annulé */ });
       } else copier();
       return;

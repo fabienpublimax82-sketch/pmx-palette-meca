@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p29';
+var PMX_VERSION = 'p30';
 var PMX_JOURNAL = [
+  { v: 'p30', date: '18/12/2026', texte: 'Palette méca renommée Méca numérique.' },
   { v: 'p29', date: '18/12/2026', texte: 'Barre simplifiée : Nuancier, Fraises, Scripts, Essais, Commandes, Réglages.' },
   { v: 'p28', date: '18/12/2026', texte: 'Menu Réglages : Recommandation, Export, Noms des presets et Corel vers méca y sont rangés.' },
   { v: 'p27', date: '18/12/2026', texte: 'Nouvel onglet Essais : journal des essais d\u2019usinage (matière, fraise, réglages, ✓ ou ✗).' },
