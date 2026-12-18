@@ -87,7 +87,7 @@ End Function
 Sub Main()
   Dim doc, lay, sel, n, i, j, k, z(3), cr, cg, cb, x0, c
   Dim noms, nomsVal, expr, rA, rB, rC, ligne, nbVar, piste(400), nbPiste, np, nv
-  Dim fso, f, sh, root
+  Dim fso, f, sh, root, v3(2), p
 
   Dim rep0
   rep0 = InputScriptBox("DOCUMENT DE TEST ? La sonde cree 3 rectangles (rouge, vert, bleu). Taper OUI pour continuer.", "NON")
@@ -149,7 +149,6 @@ Sub Main()
     For i = 0 To UBound(noms)
       Set zt = z(0) : rA = ""
       expr = ""
-      Dim v3(2)
       For j = 0 To 2
         Set zt = z(j)
         On Error Resume Next
@@ -233,7 +232,6 @@ Sub Main()
     corps = corps & "Rien n'etait selectionne au lancement : selectionne des objets de couleurs connues et relance." & vbCrLf
   Else
     For np = 0 To nbPiste - 1
-      Dim p
       p = Split(piste(np), "|")
       corps = corps & "-- " & Mid(p(0), 2) & "." & p(1) & p(2) & vbCrLf
       For i = 0 To nsel - 1
