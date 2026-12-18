@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p18">
+<link rel="stylesheet" href="css/style.css?v=p19">
 </head>
 <body>
 
@@ -115,7 +115,7 @@
   <h2>Scripts et icônes</h2>
   <p class="lede">Tous les scripts TypeEdit (ShapeScript) du projet, avec leurs icônes. À déposer dans le dossier ShapeScript. Un script qui a un fichier <code>.ps1</code> a besoin de lui dans le même dossier.</p>
   <div class="expc" style="margin-bottom:12px">
-    <div><b>Tout télécharger</b><small>Les 10 fichiers dans un seul .zip. Les 4 icônes se téléchargent plus bas.</small></div>
+    <div><b>Tout télécharger</b><small>Les 11 fichiers dans un seul .zip. Les 4 icônes se téléchargent plus bas.</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="scripts-publimax.zip" download>Scripts (.zip)</a></div>
   </div>
   <div id="scr-list"></div>
@@ -124,6 +124,7 @@
   <script>
   (function(){
     var S=[
+      {g:'À lancer',t:'ETIQUETTES_TEST',d:'Marque des rectangles avec une étiquette couleur (mode 1), puis compte les objets par étiquette dans tout le document (mode 2). Sert à vérifier que l\u2019étiquette survit au copier-coller, au déplacement et à la sauvegarde.',f:['ETIQUETTES_TEST.txt'],e:'Nouveau, pas encore essayé. Document de test. Un seul Ctrl+Z retire les rectangles du mode 1.'},
       {g:'À lancer',t:'SONDE_COULEUR2',d:'Suite de la sonde couleur. Regarde le parent d\u2019un objet (plan, document) et teste si on peut poser une étiquette sur un objet puis la relire. Résultat sur le Bureau.',f:['SONDE_COULEUR2.txt'],e:'Nouvelle, pas encore essayée. Document de test vide. Un seul Ctrl+Z retire les 3 rectangles.'},
       {g:'À lancer',t:'SONDE_COULEUR',d:'Cherche une commande qui LIT la couleur d\u2019un objet. Crée 3 rectangles rouge, vert, bleu sur un document de test, essaie une cinquantaine de commandes sur chacun, et recopie les exemples de Gravotech qui parlent de couleur. Résultat sur le Bureau.',f:['SONDE_COULEUR.txt'],e:'Nouvelle, pas encore essayée. Document de test vide. Un seul Ctrl+Z retire les rectangles. À poser dans ShapeScript, puis Outils Métier > Script.'},
       {g:'À lancer',t:'DECOUVERTE_COMMANDES',d:'Cherche les noms de commandes ShapeScript dans le dossier de TypeEdit (exemples, scripts, tables internes des fichiers binaires). Lecture seule : ne modifie rien, ne lance rien dans TypeEdit. Double-clic sur le .bat, résultat sur le Bureau.',f:['LANCER_DECOUVERTE_COMMANDES.bat','DECOUVERTE_COMMANDES.ps1'],e:'Nouveau, pas encore essayé. Les deux fichiers ensemble, n\u2019importe où. Renvoyer DECOUVERTE_COMMANDES_RESULTAT.txt.'},
@@ -541,8 +542,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p18"></script>
+<script src="js/version.js?v=p19"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p18"></script>
+<script src="js/appli.js?v=p19"></script>
 </body>
 </html>

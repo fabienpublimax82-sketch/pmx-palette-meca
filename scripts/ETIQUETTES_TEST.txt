@@ -1,0 +1,105 @@
+' ETIQUETTES_TEST : compte les objets du document par etiquette PMX_COL (couleur marquee a la creation).
+' Mode 1 : cree 4 rectangles de test (rouge, vert, bleu etiquetes + un gris SANS etiquette). Un seul Ctrl+Z.
+' Mode 2 : SelectAll, lit l'etiquette de chaque objet, affiche le decompte et l'ecrit dans
+'          ETIQUETTES_TEST_RESULTAT.txt sur le Bureau. Ne modifie rien (la selection change seulement).
+' But : verifier que l'etiquette survit a copier-coller, deplacement, enregistrer / rouvrir, Ctrl+Z.
+' Aucune lecture de couleur : l'etiquette est un texte pose par script avec SetProperty.
+' Unites internes : metres.
+
+Dim gSortie
+
+Sub Mode1()
+  Dim doc, lay, z(4), c, k, x0, cr, cg, cb, etq
+  cr = Array(255, 0, 0, 128)
+  cg = Array(0, 255, 0, 128)
+  cb = Array(0, 0, 255, 128)
+  Set doc = GetDocument()
+  Set lay = doc.GetCurrentLayer()
+  doc.BeginCmd "ETIQUETTES_TEST : 4 rectangles"
+  For k = 0 To 3
+    x0 = k * 0.02
+    Set z(k) = lay.CreateZoneNoAdd()
+    Set c = z(k).CreateCourbe()
+    c.MoveTo x0, 0, 0
+    c.LineTo x0 + 0.01, 0, 0
+    c.LineTo x0 + 0.01, 0.01, 0
+    c.LineTo x0, 0.01, 0
+    c.Close
+    doc.CmdAdd lay, z(k)
+    z(k).SetColor cr(k), cg(k), cb(k)
+  Next
+  doc.EndCmd
+  doc.UpdateLayers
+  For k = 0 To 2
+    etq = cr(k) & "," & cg(k) & "," & cb(k)
+    z(k).SetProperty "PMX_COL", etq
+  Next
+  ShowValue "4 rectangles crees : rouge, vert, bleu (etiquetes) et gris (sans etiquette). Relance maintenant en mode 2 pour compter."
+End Sub
+
+Sub Mode2()
+  Dim doc, sel, n, i, zt, v, d, cle, tot, sans, fso, sh, chemin, f, msg, ks
+  Set d = CreateObject("Scripting.Dictionary")
+  SelectAll
+  Set doc = GetDocument()
+  Set sel = doc.GetSelection()
+  n = sel.GetCount()
+  sans = 0
+  tot = 0
+  For i = 0 To n - 1
+    Set zt = Nothing
+    On Error Resume Next
+    Set zt = sel.GetZone(i)
+    v = ""
+    v = zt.GetPropertyValue("PMX_COL")
+    If Err.Number <> 0 Then
+      Err.Clear
+      v = ""
+    End If
+    On Error GoTo 0
+    tot = tot + 1
+    If Len(CStr(v)) = 0 Then
+      sans = sans + 1
+    Else
+      If d.Exists(CStr(v)) Then
+        d(CStr(v)) = d(CStr(v)) + 1
+      Else
+        d.Add CStr(v), 1
+      End If
+    End If
+  Next
+  msg = tot & " objet(s) dans la selection (tout le document)." & vbCrLf
+  ks = d.Keys
+  For i = 0 To d.Count - 1
+    msg = msg & "etiquette " & ks(i) & " : " & d(ks(i)) & vbCrLf
+  Next
+  msg = msg & "sans etiquette (ou objet vide) : " & sans & vbCrLf
+  gSortie = msg
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  chemin = sh.SpecialFolders("Desktop") & "\ETIQUETTES_TEST_RESULTAT.txt"
+  Set f = fso.CreateTextFile(chemin, True)
+  If Err.Number <> 0 Then
+    Err.Clear
+    chemin = fso.GetSpecialFolder(2) & "\ETIQUETTES_TEST_RESULTAT.txt"
+    Set f = fso.CreateTextFile(chemin, True)
+  End If
+  f.Write "ETIQUETTES_TEST  " & Now & vbCrLf & msg
+  f.Close
+  On Error GoTo 0
+  ShowValue msg & vbCrLf & "Resultat aussi dans : " & chemin
+End Sub
+
+Sub Main()
+  Dim rep
+  rep = InputScriptBox("1 = creer 4 rectangles de test (document de test). 2 = lire et compter les etiquettes de tout le document.", "2")
+  rep = Trim(rep)
+  If rep = "1" Then
+    Mode1
+  ElseIf rep = "2" Then
+    Mode2
+  End If
+End Sub
+
+Main
