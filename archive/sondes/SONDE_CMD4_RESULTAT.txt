@@ -1,0 +1,19 @@
+SONDE_CMD4 : TypeEdit#9,0,1,4#B003#(B3)#1.0#
+TEST    A seul     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> OK, selection apres : 1  [262.3,893.6] 
+TEST    A puis B     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> OK, selection apres : 1  [212.4,720.2] 
+TEST    A puis C puis B     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> OK, selection apres : 1  [212.4,720.2] 
+TEST    A,True puis B,True     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> erreur 450 : Nombre d'arguments ou affectation de propriété incorrects ; selection apres : 0  
+TEST    A,1 puis B,1     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> erreur 450 : Nombre d'arguments ou affectation de propriété incorrects ; selection apres : 0  
+TEST    A,False puis B,False     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> erreur 450 : Nombre d'arguments ou affectation de propriété incorrects ; selection apres : 0  
+TEST    tableau Array(A,B)     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> erreur 13 : Type incompatible ; selection apres : 0  
+TEST    A puis InvertSelection     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> OK, selection apres : 24  [212.4,720.2] [743.5,1088.7] [588.5,973.6] [793.4,939.3] [690.3,833.7] [1000.1,988.5] 
+TEST    A puis InvertSelection puis InvertSelection     (A=[262.3,893.6] B=[212.4,720.2] C=[743.5,1088.7])
+   -> OK, selection apres : 1  [262.3,893.6] 

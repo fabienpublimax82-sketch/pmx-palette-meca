@@ -1,0 +1,71 @@
+SONDE_COULEUR3  18/12/2026 10:18:14
+
+=== A. CreatePropertyExtend puis lecture rouge | vert | bleu (colonnes = 3 rectangles) ===
+zt.CreatePropertyExtend() -> OBJ | OBJ | OBJ
+     pe.GetRedColorPenThickness() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetGreenColorPenThickness() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetBlueColorPenThickness() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.RedColorPenThickness : Byte:0 | Byte:0 | Byte:0
+     pe.GreenColorPenThickness : Byte:0 | Byte:0 | Byte:0
+     pe.BlueColorPenThickness : Byte:0 | Byte:0 | Byte:0
+     pe.GetRedColorBrushFilling() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetGreenColorBrushFilling() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetBlueColorBrushFilling() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetStylePenThickness() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+     pe.GetValuePenThickness() : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+zt.CreatePropertyExtend(0) -> ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+zt.CreatePropertyExtend(1) -> ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+zt.CreatePropertyExtend(2) -> ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+zt.CreatePropertyExtend(zt) -> ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+zt.CreatePropertyExtend("") -> ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+
+=== B. GetTravail ===
+tr.GetNbLayer() : 
+tr.GetPere() : <objet Nothing>
+(les commandes absentes ne sont pas listees)
+
+=== D. PRESSE-PAPIERS apres SelectAll + CopySelection ===
+SelectAll / CopySelection : OK
+formats Windows : TypeEditZone, TypeEditZoneVersion, EnhancedMetafile, MetaFilePict, System.Drawing.Bitmap, Bitmap, DeviceIndependentBitmap, Format17
+
+=== C. EXPORT (ExportSelection2) ===
+GetExpParams() : <objet Object>
+ExportSkipDlgParam = True : ERR 438 Cet objet ne gère pas cette propriété ou cette méthode
+-- .eps --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.eps", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.eps"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+-- .dxf --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.dxf", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.dxf"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+-- .pdf --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.pdf", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.pdf"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+-- .svg --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.svg", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.svg"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+-- .ai --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.ai", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.ai"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+-- .plt --
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.plt", tp
+   ERR 13 Type incompatible
+   essai : ExportSelection2 "C:\Users\Utilisateur\Desktop\SONDE3_EXPORT\t.plt"
+   ERR 449 Argument obligatoire
+   fichier NON cree
+
+=== FIN ===

@@ -1,0 +1,99 @@
+SONDE_CMD3 : TypeEdit#9,0,1,4#B003#(B3)#1.0#
+TEST    gSel.Clear     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.RemoveAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Empty     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Reset     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Add zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.AddZone zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.AddToSelection zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Remove zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.RemoveZone zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.RemoveFromSelection zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Select zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.SelectZone zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Deselect zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Unselect zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.SelectNone     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.Invert     (selection de depart : 25)
+   -> ABSENT
+TEST    gSel.InvertSelection     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectZone zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectObject zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SetSelection sel     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.AddToSelection zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.RemoveFromSelection zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.ClearSelection     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.UnSelectAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.UnselectAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.DeselectAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectNone     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.InvertSelection     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectByColor     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectByProperty     (selection de depart : 25)
+   -> ABSENT
+TEST    gDoc.SelectLayer     (selection de depart : 25)
+   -> ABSENT
+TEST    gLay.SelectZone zone     (selection de depart : 25)
+   -> ABSENT
+TEST    gLay.SelectAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gLay.UnselectAll     (selection de depart : 25)
+   -> ABSENT
+TEST    gZa.Select     (selection de depart : 25)
+   -> ABSENT
+TEST    gZa.SetSelected     (selection de depart : 25)
+   -> ABSENT
+TEST    gZa.Deselect     (selection de depart : 25)
+   -> ABSENT
+TEST    gZa.Unselect     (selection de depart : 25)
+   -> ABSENT
+TEST    gZa.SetSelected False     (selection de depart : 25)
+   -> ABSENT
+TEST    SelectZone zone     (selection de depart : 25)
+   -> OK, selection apres : 1
+TEST    Select zone     (selection de depart : 25)
+   -> PRESENT, erreur 1021 : 'Case' attendu ; selection apres : 25
+TEST    UnselectAll     (selection de depart : 25)
+   -> PRESENT, erreur 13 : Type incompatible ; selection apres : 25
+TEST    DeselectAll     (selection de depart : 25)
+   -> PRESENT, erreur 13 : Type incompatible ; selection apres : 25
+TEST    SelectNone     (selection de depart : 25)
+   -> OK, selection apres : 0
+TEST    InvertSelection     (selection de depart : 25)
+   -> OK, selection apres : 0
+TEST    SelectByColor     (selection de depart : 25)
+   -> PRESENT, erreur 13 : Type incompatible ; selection apres : 25
+TEST    SelectInverse     (selection de depart : 25)
+   -> PRESENT, erreur 13 : Type incompatible ; selection apres : 25
+TEST    SetSelection     (selection de depart : 25)
+   -> PRESENT, erreur 13 : Type incompatible ; selection apres : 25
+Sonde terminee : 3 OK, 6 presentes avec erreur, 39 absentes.
+Journal : C:\TypeEdit_V14-LaserType_V14\ShapeScript\SONDE_CMD3_RESULTAT.txt

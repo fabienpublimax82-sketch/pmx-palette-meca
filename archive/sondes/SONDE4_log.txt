@@ -1,0 +1,14 @@
+SONDE4 12/18/2026 10:50:01
+formats : TypeEditZone, TypeEditZoneVersion, EnhancedMetafile, MetaFilePict, System.Drawing.Bitmap, Bitmap, DeviceIndependentBitmap, Format17
+t.emf : 60728 octets
+TypeEditZone : 593920 octets, type System.IO.MemoryStream
+TypeEditZoneVersion : 32 octets, type System.IO.MemoryStream
+t.png ok
+fin
+SONDE4 12/18/2026 10:50:45
+formats : TypeEditZone, TypeEditZoneVersion, EnhancedMetafile, MetaFilePict, System.Drawing.Bitmap, Bitmap, DeviceIndependentBitmap, Format17
+t.emf : 60728 octets
+TypeEditZone : 593920 octets, type System.IO.MemoryStream
+TypeEditZoneVersion : 32 octets, type System.IO.MemoryStream
+t.png ok
+fin

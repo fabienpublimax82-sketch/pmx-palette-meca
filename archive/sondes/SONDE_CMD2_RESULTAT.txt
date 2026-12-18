@@ -1,0 +1,121 @@
+
+=== PARTIE 1 - 17/12/2026 09:12:21 - version TypeEdit#9,0,1,4#B003#(B3)#1.0#
+TEST    creation d'un cercle rouge 10 mm (BeginCmd SONDE creation)
+   -> OK
+TypeName gDoc=Object gLay=Object gZa=Object gZm=Object gMk=Object
+--- membres du repere (gMk = objet repere, gZm = zone du repere)
+TEST    gMk.GetPos()
+   -> ABSENT
+TEST    gMk.GetX()
+   -> ABSENT
+TEST    gMk.GetY()
+   -> ABSENT
+TEST    gMk.GetPosX()
+   -> ABSENT
+TEST    gMk.GetType()
+   -> ABSENT
+TEST    gMk.GetName()
+   -> ABSENT
+TEST    gMk.GetSize()
+   -> ABSENT
+TEST    gMk.GetDiameter()
+   -> ABSENT
+TEST    gMk.GetRadius()
+   -> ABSENT
+TEST    gMk.GetDepth()
+   -> ABSENT
+TEST    gMk.GetTool()
+   -> ABSENT
+TEST    gZm.GetType()
+   -> ABSENT
+TEST    gZm.GetName()
+   -> ABSENT
+TEST    gZm.IsMarker()
+   -> ABSENT
+TEST    gZm.GetNbMarker()
+   -> ABSENT
+TEST    gZm.GetMarker(0)
+   -> ABSENT
+TEST    gZm.GetNbCourbe()
+   -> OK : 0
+TEST    gZm.GetPtMinX()
+   -> OK : 0.02
+--- lecture plan / selection
+TEST    gLay.GetNbZone()
+   -> ABSENT
+TEST    gLay.GetZoneCount()
+   -> ABSENT
+TEST    gLay.GetCount()
+   -> ABSENT
+TEST    gLay.GetNbObject()
+   -> ABSENT
+TEST    gLay.GetNbObj()
+   -> ABSENT
+TEST    gLay.GetZone(0)
+   -> ABSENT
+TEST    gLay.GetZoneAt(0)
+   -> ABSENT
+TEST    gLay.GetObject(0)
+   -> ABSENT
+TEST    gLay.GetName()
+   -> ABSENT
+TEST    gLay.GetNbMarker()
+   -> ABSENT
+TEST    gLay.GetMarker(0)
+   -> ABSENT
+TEST    gDoc.GetNbLayer()
+   -> ABSENT
+--- lecture couleur (gZa est rouge 255,0,0)
+TEST    gZa.GetColor()
+   -> ABSENT
+TEST    gZa.GetRGB()
+   -> ABSENT
+TEST    gZa.GetColorRGB()
+   -> ABSENT
+TEST    gZa.GetRed()
+   -> ABSENT
+TEST    gZa.GetR()
+   -> ABSENT
+TEST    gZa.GetOutlineColor()
+   -> ABSENT
+TEST    gZa.GetColour()
+   -> ABSENT
+TEST    gZa.GetPen()
+   -> ABSENT
+--- reglages du repere (action)
+TEST    gMk.SetDiameter 0.004
+   -> ABSENT
+TEST    gMk.SetRadius 0.002
+   -> ABSENT
+TEST    gMk.SetSize 0.004
+   -> ABSENT
+TEST    gMk.SetColor 255,0,0
+   -> OK
+=== fin partie 1 : 3 OK, 0 presentes (arguments a revoir), 39 absentes
+
+=== PARTIE 2 - 17/12/2026 09:12:36 - version TypeEdit#9,0,1,4#B003#(B3)#1.0#
+TEST    creation d'un cercle rouge 10 mm (BeginCmd SONDE creation)
+   -> OK
+TEST    BeginCmd SONDE CmdRemplace
+   -> BeginCmd passe
+TEST    gDoc.CmdRemplace gLay, gZa, gN1
+   -> OK
+   -> variante retenue : gDoc.CmdRemplace gLay, gZa, gN1
+TEST    gN1.SetColor 0,0,255 (dans le meme groupe)
+   -> OK
+TEST    EndCmd
+   -> EndCmd passe
+TEST    UpdateLayers
+   -> UpdateLayers passe. Attendu a l'ecran : cercle BLEU de 6 mm (le rouge a disparu)
+=== fin partie 2 : 2 OK, 0 presentes (arguments a revoir), 0 absentes
+
+=== PARTIE 3 - 17/12/2026 09:12:58 - version TypeEdit#9,0,1,4#B003#(B3)#1.0#
+TEST    creation d'un cercle rouge 10 mm (BeginCmd SONDE creation)
+   -> OK
+TEST    BeginCmd SONDE ReplaceUndoable groupe
+   -> BeginCmd passe
+TEST    gLay.ReplaceUndoable gZa, gN2, 0 (dans BeginCmd)
+   -> OK
+TEST    gN2.SetColor 0,255,0 (dans le meme groupe)
+   -> OK
+TEST    EndCmd

@@ -1,0 +1,37 @@
+SONDE_COULEUR2  18/12/2026 09:22:07
+
+=== 2. PARENT (GetPere) : colonnes rouge | vert | bleu ===
+-- parent --
+parent.GetNBProperties : Long:1 | Long:1 | Long:1
+parent.GetPere : <objet Object> | <objet Object> | <objet Object>
+parent.GetPtMinX : Double:-3.36202531554791 | Double:-3.36202531554791 | Double:-3.36202531554791
+parent.GetPtMaxX : Double:0.05 | Double:0.05 | Double:0.05
+-- grand-parent --
+grand-parent.GetNBProperties : Long:0 | Long:0 | Long:0
+grand-parent.GetPere : <objet Nothing> | <objet Nothing> | <objet Nothing>
+grand-parent.GetPtMinX : Double:-3.36202531554791 | Double:-3.36202531554791 | Double:-3.36202531554791
+grand-parent.GetPtMaxX : Double:4.05 | Double:4.05 | Double:4.05
+-- plan courant --
+plan courant.GetNBProperties : Long:1 | Long:1 | Long:1
+plan courant.GetPere : <objet Object> | <objet Object> | <objet Object>
+plan courant.GetPtMinX : Double:-3.36202531554791 | Double:-3.36202531554791 | Double:-3.36202531554791
+plan courant.GetPtMaxX : Double:0.05 | Double:0.05 | Double:0.05
+
+=== 3. ETIQUETTE (ecriture puis relecture, sur les 3 rectangles) ===
+ecrire SetProperty : Boolean:Vrai | Boolean:Vrai | Boolean:Vrai
+   relire GetPropertyValue(PMX_COL) : String:255,0,0 | String:0,255,0 | String:0,0,255
+   relire GetNBProperties : Long:1 | Long:1 | Long:1
+ecrire SetPropertyExtend : ERR 13 Type incompatible | ERR 13 Type incompatible | ERR 13 Type incompatible
+   relire GetPropertyValue(PMX_COL) : String:255,0,0 | String:0,255,0 | String:0,0,255
+   relire GetNBProperties : Long:1 | Long:1 | Long:1
+ecrire SetGraphicProperty : ERR 13 Type incompatible | ERR 13 Type incompatible | ERR 13 Type incompatible
+   relire GetPropertyValue(PMX_COL) : String:255,0,0 | String:0,255,0 | String:0,0,255
+   relire GetNBProperties : Long:1 | Long:1 | Long:1
+ecrire CreatePropertyExtend : ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett | ERR 438 Cet objet ne gère pas cette propriété ou cett
+   relire GetPropertyValue(PMX_COL) : String:255,0,0 | String:0,255,0 | String:0,0,255
+   relire GetNBProperties : Long:1 | Long:1 | Long:1
+ecrire SetPropertyToObjectAndChildren : Boolean:Vrai | Boolean:Vrai | Boolean:Vrai
+   relire GetPropertyValue(PMX_COL) : String:255,0,0 | String:0,255,0 | String:0,0,255
+   relire GetNBProperties : Long:1 | Long:1 | Long:1
+
+=== 4. TA SELECTION (0 objet(s)) : parent.GetName ===

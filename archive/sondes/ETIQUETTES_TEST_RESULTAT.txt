@@ -1,0 +1,6 @@
+ETIQUETTES_TEST  18/12/2026 09:40:30
+82 objet(s) dans la selection (tout le document).
+etiquette 255,0,0 : 1
+etiquette 0,255,0 : 1
+etiquette 0,0,255 : 1
+sans etiquette (ou objet vide) : 79

@@ -1,0 +1,30 @@
+=== PARTIE 1 : TypeEdit#9,0,1,4#B003#(B3)#1.0#
+objets avant : 25 ; A=[262.3,893.6] B=[212.4,720.2]
+TEST    SelectZone A
+   -> OK ; selection apres : 1
+TEST    CutSelection
+   -> OK ; selection apres : 0
+objets apres la coupe : 24
+=== PARTIE 2 : TypeEdit#9,0,1,4#B003#(B3)#1.0#
+objets avant : 24 ; A=[212.4,720.2] B=[743.5,1088.7]
+TEST    SelectZone A
+   -> OK ; selection apres : 1
+TEST    CutSelection A
+   -> OK ; selection apres : 0
+TEST    SelectZone B (reference encore valide ?)
+   -> OK ; selection apres : 1
+TEST    CutSelection B
+   -> OK ; selection apres : 0
+objets apres les 2 coupes : 22
+=== PARTIE 3 : TypeEdit#9,0,1,4#B003#(B3)#1.0#
+objets avant : 24 ; A=[212.4,720.2] B=[743.5,1088.7]
+TEST    BeginCmd
+TEST    SelectZone A
+   -> OK ; selection apres : 1
+TEST    CutSelection A
+   -> OK ; selection apres : 0
+TEST    SelectZone B
+   -> OK ; selection apres : 1
+TEST    CutSelection B
+   -> OK ; selection apres : 0
+TEST    EndCmd

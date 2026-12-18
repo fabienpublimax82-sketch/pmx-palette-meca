@@ -1,8 +1,9 @@
 /* pmx-palette-meca · version.js — LE SEUL endroit où changer la version.
    Lu par la page (fenêtre ⓘ, journal) ET par le service worker (sw.js) :
    changer ce numéro déclenche la mise à jour de l'appli installée. */
-var PMX_VERSION = 'p24';
+var PMX_VERSION = 'p25';
 var PMX_JOURNAL = [
+  { v: 'p25', date: '18/12/2026', texte: 'Commandes : historique des tests et résultats bruts archivés.' },
   { v: 'p24', date: '18/12/2026', texte: 'Perçage V3 et Doublons lisent maintenant la couleur réelle des objets.' },
   { v: 'p24', date: '18/12/2026', texte: 'Nouvel onglet Commandes : la notice de toutes les commandes TypeEdit trouvées.' },
   { v: 'p22', date: '18/12/2026', texte: 'Scripts : COULEURS_OBJETS (lit et etiquette la couleur de chaque objet).' },
