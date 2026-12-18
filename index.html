@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p27">
+<link rel="stylesheet" href="css/style.css?v=p28">
 </head>
 <body>
 
@@ -30,17 +30,14 @@
 </header>
 <nav class="tabs" aria-label="Sections"><div class="wrap"><div>
   <a href="#nuancier" class="on">Nuancier</a>
-  <a href="#reco">Recommandation</a>
-  <a href="#export">Export</a>
   <a href="#dossiers">Dossiers</a>
-  <a href="#noms">Noms des presets</a>
-  <a href="#corel">Corel vers méca</a>
   <a href="#trancher">À trancher</a>
   <a href="#archive">Archive</a>
   <a href="#scripts">Scripts</a>
   <a href="#fraises">Fraises</a>
   <a href="#essais">Essais</a>
   <a href="#commandes">Commandes</a>
+  <a href="#reglages">Réglages</a>
 </div></div></nav>
 
 <main class="wrap">
@@ -74,7 +71,19 @@
 </section>
 
 
+<section id="reglages">
+  <h2>Réglages</h2>
+  <p class="lede">Ce qui sert moins souvent : la palette recommandée, l'export vers Corel et TypeEdit, et les tableaux de référence.</p>
+  <div class="expgrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="expc"><div><b>Recommandation</b><small>La palette que je recommande pour la méca.</small></div><a class="btn" href="#reco">Ouvrir</a></div>
+    <div class="expc"><div><b>Export</b><small>CSV et palette Corel, pour utiliser les couleurs dans Corel et TypeEdit.</small></div><a class="btn" href="#export">Ouvrir</a></div>
+    <div class="expc"><div><b>Noms des presets</b><small>La convention de noms lue dans les presets TypeEdit.</small></div><a class="btn" href="#noms">Ouvrir</a></div>
+    <div class="expc"><div><b>Corel vers méca</b><small>Les couleurs du dessin Corel et ce qu'elles deviennent côté méca.</small></div><a class="btn" href="#corel">Ouvrir</a></div>
+  </div>
+</section>
+
 <section id="reco">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Recommandation</h2>
   <p class="lede">Ce que je ferais de chaque couleur. Règle de base : le noyau ne change pas, on nettoie autour. C'est une proposition à valider avec la méca : je ne connais pas le réglage réel (outil, profondeur) derrière chaque couleur.</p>
   <div class="tiles" id="rtiles"></div>
@@ -417,6 +426,7 @@
 </section>
 
 <section id="export">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Export</h2>
   <p class="lede">Modifie les couleurs dans le nuancier (nom, matière, épaisseur, usinage, à supprimer), puis exporte ici. Tes modifications restent sur ce navigateur : sauvegarde-les dans un fichier pour les garder ou les retrouver ailleurs.</p>
   <div class="tiles" id="expsum"></div>
@@ -446,6 +456,7 @@
 </section>
 
 <section id="noms">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Noms des presets</h2>
   <p class="lede">Le fichier <code>A.spc</code> montre la convention la plus complète : usinage, matière, outil, profondeur. C'est la base proposée pour renommer toute la palette.</p>
   <div class="scroll"><table class="t">
@@ -462,6 +473,7 @@
 </section>
 
 <section id="corel">
+  <p style="margin:0 0 6px"><a href="#reglages" class="retour">← Réglages</a></p>
   <h2>Corel vers méca</h2>
   <p class="lede">Couleurs du dessin Corel aujourd'hui et ce qu'elles deviennent côté méca. Les lignes orange restent à créer des deux côtés.</p>
   <div class="scroll"><table class="t">
@@ -797,21 +809,23 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
 
   /* onglets : une seule section visible à la fois (#nuancier, #dossiers…) */
   var links=document.querySelectorAll('nav.tabs a');
-  var ids=Array.prototype.map.call(links,function(a){return a.getAttribute('href').slice(1)});
+  var SUB=['reco','export','noms','corel'];
+  var ids=Array.prototype.map.call(links,function(a){return a.getAttribute('href').slice(1)}).concat(SUB);
   function montrer(id,haut){
     if(ids.indexOf(id)<0)id=ids[0];
     ids.forEach(function(x){document.getElementById(x).classList.toggle('on',x===id)});
-    links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else a.removeAttribute('aria-current')});
+    links.forEach(function(a){var on=a.getAttribute('href')==='#'+(SUB.indexOf(id)>=0?'reglages':id);a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}else a.removeAttribute('aria-current')});
     if(haut)window.scrollTo(0,0);
   }
+  document.querySelectorAll('section a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href').slice(1);if(ids.indexOf(id)<0)return;e.preventDefault();try{history.replaceState(null,'','#'+id)}catch(err){}montrer(id,true)})});
   links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.getAttribute('href').slice(1);
     try{history.replaceState(null,'','#'+id)}catch(err){}montrer(id,true)})});
   window.addEventListener('hashchange',function(){montrer(location.hash.slice(1),true)});
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p27"></script>
+<script src="js/version.js?v=p28"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p27"></script>
+<script src="js/appli.js?v=p28"></script>
 </body>
 </html>
