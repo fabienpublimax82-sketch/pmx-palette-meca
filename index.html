@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p25">
+<link rel="stylesheet" href="css/style.css?v=p26">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
   <a href="#trancher">À trancher</a>
   <a href="#archive">Archive</a>
   <a href="#scripts">Scripts</a>
+  <a href="#fraises">Fraises</a>
   <a href="#commandes">Commandes</a>
 </div></div></nav>
 
@@ -148,6 +149,54 @@
     document.getElementById('scr-list').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;
       fetch('scripts/'+b.dataset.f,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
         return navigator.clipboard.writeText(t)}).then(function(){var o=b.textContent;b.textContent='Copié';setTimeout(function(){b.textContent=o},1500)}).catch(function(){b.textContent='Échec : télécharge'});});
+  })();
+  </script>
+</section>
+
+<section id="fraises">
+  <h2>Fraises</h2>
+  <p class="lede">Catalogue DIXI de la commande livraison S.43/2026 (feuille éditée le 18/12/2026, stock au 16/10/2026). Dimensions écrites comme sur la feuille : diamètre x longueur de coupe x longueur totale x diamètre de queue (lecture habituelle des fraises DIXI, à confirmer sur le catalogue). Les fraises surlignées sur ta feuille sont en favoris au départ (étoile pleine). Touche l'étoile pour en ajouter ou en retirer : ton choix est gardé sur cet appareil.</p>
+  <div class="expc" style="margin-bottom:12px"><div><b>Chercher</b><small>Diamètre, série, référence, matière (PVC, alu, gravure, forêt...).</small></div>
+    <input type="search" id="fr-q" placeholder="Ex. 7628, 372737, PMMA, Ø4..." aria-label="Chercher une fraise" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--panel);color:inherit">
+    <label style="font-size:14px"><input type="checkbox" id="fr-o"> Seulement les favoris et celles à commander</label></div>
+  <div id="fr-list"></div>
+  <script>
+  (function(){
+    var G=[{"s": "7305", "d": "plastiques, hélice à droite - PVC/PMMA", "q": "carbure", "r": [["Ø1x4x30xØ3", "372568", 0, 0], ["Ø2x8x50xØ6", "372578", 0, 10], ["Ø3x10x38xØ3", "372585", 0, 0], ["Ø3x15x50xØ3", "372586", 0, 0], ["Ø3x10x40xØ4", "372588", 0, 0], ["Ø3x10x50xØ6", "372590", 0, 0], ["Ø3x12x60xØ6", "372592", 0, 0], ["Ø3x20x60xØ6", "372593", 0, 0], ["Ø3,5x12x50xØ4", "372596", 0, 0], ["Ø4x22x60xØ4", "372600", 0, 0], ["Ø4x12x50xØ6", "372602", 0, 0], ["Ø4x16x60xØ6", "372599", 0, 0], ["Ø4x21x60xØ6", "372605", 0, 0], ["Ø4x30x70xØ4", "372601", 0, 0], ["Ø5x30x70xØ5", "372608", 0, 0], ["Ø5x16x50xØ5", "372606", 0, 0], ["Ø5x16x60xØ6", "372609", 0, 0], ["Ø6x30x70xØ6", "372616", 0, 0], ["Ø8x23x60xØ8", "372623", 0, 0], ["Ø12x30x80xØ12", "372630", 1, 0]]}, {"s": "7315", "d": "plastiques, hélice à droite, renforcée - PVC/PMMA", "q": "carbure", "r": [["Ø2x6x50xØ6", "414393", 0, 0], ["Ø3x9x30xØ3", "414394", 0, 0], ["Ø3x9x50xØ6", "414395", 1, 0], ["Ø4x13x50xØ6", "414397", 1, 0], ["Ø5x16x50xØ6", "414399", 0, 0], ["Ø6x22x60xØ6", "414401", 1, 0], ["Ø6x32x70xØ6", "414402", 1, 0]]}, {"s": "7306", "d": "plastiques, hélice à gauche, coupe à droite - PVC/PMMA", "q": "carbure", "r": [["Ø2x8x50xØ6", "379709", 0, 0], ["Ø3x10x50xØ6", "372647", 0, 0], ["Ø4x12x50xØ6", "372658", 0, 0]]}, {"s": "7307", "d": "aluminium composite", "q": "DLC (non-ferreux)", "r": [["Ø2x5x38xØ6", "372725", 0, 10], ["Ø3x10x50xØ6", "372732", 1, 0], ["Ø4x10x50xØ6", "372737", 1, 40], ["Ø5x15x60xØ5", "372739", 0, 0], ["Ø6x9x50xØ6", "414417", 0, 0], ["Ø6x12x50xØ6", "372743", 0, 5], ["Ø8x12x60xØ8", "414418", 0, 0], ["Ø10x24x60xØ10", "372753", 0, 0]]}, {"s": "7308-xD", "d": "fraise torique - profilés aluminium", "q": "carbure", "r": [["Ø6x20x80xØ8", "372757", 0, 0]]}, {"s": "7017", "d": "gravage général", "q": "qualité non lisible (???)", "r": [["30°xØ0,5x57xØ6", "376949", 0, 0]]}, {"s": "7007", "d": "gravage 3/4 général", "q": "DINAC", "r": [["30°xØ0,1x2,5x38xØ3", "976376", 0, 0]]}, {"s": "70170 PCD", "d": "gravure matériaux non-ferreux", "q": "PDC", "r": [["Ø0,2x60°x50xØ6", "303082", 0, 0]]}, {"s": "7582", "d": "matériaux faible dureté", "q": "carbure Z2", "r": [["Ø5x10x50xØ6", "30300", 0, 0], ["Ø6x10x50xØ6", "29100", 0, 0], ["Ø8x15x60xØ8", "29101", 0, 0]]}, {"s": "7323", "d": "mousses", "q": "carbure Z3", "r": [["Ø4x30x75xØ4", "389847", 0, 0], ["Ø6x25x75xØ6", "389848", 0, 0], ["Ø6x40x100xØ6", "389849", 0, 0], ["Ø8x40x100xØ8", "389851", 0, 0]]}, {"s": "7032", "d": "hémisphérique", "q": "carbure Z2", "r": [["Ø3x5x38xØ3", "43115", 0, 0]]}, {"s": "7215", "d": "aluminium ébauche", "q": "DAC Z3", "r": [["Ø6x14x57xØ6", "993017", 0, 0], ["Ø8x21x63xØ8", "993018", 0, 0]]}, {"s": "7102", "d": "fraise à compression pour bois", "q": "DLC Z2", "r": [["Ø6x22x70xØ6", "414425", 0, 0], ["Ø8x22x70xØ8", "414426", 0, 0]]}, {"s": "7626", "d": "fraise à angler, plaquettes brasées - PMMA/bois", "q": "carbure Z2", "r": [["140°xØ0,3x3,5xØ20x47xØ… (coupé sur la feuille)", "381117", 0, 0], ["130°xØ0,3x4,5xØ20x48xØ… (coupé sur la feuille)", "381116", 0, 0]]}, {"s": "7627", "d": "fraise à plier et rainurer - PMMA/bois", "q": "carbure Z2 (la dernière : DLC)", "r": [["92°xØ0,2xØ12x50xØ12", "381136", 0, 0], ["90°xØ0,2xØ16x50xØ16", "381133", 0, 0], ["90°xØ0,2xØ22x50xØ20", "381134", 0, 0], ["95°xØ0,2xØ10x60xØ6", "436036", 0, 0]]}, {"s": "7628", "d": "fraise à plier et rainurer composite, plaquettes brasées - alu composite", "q": "carbure Z2", "r": [["92xØ3x9,5xØ20x53xØ8", "380752", 1, 0], ["135°xØ2x4xØ20x47xØ8", "380758", 1, 0], ["98°xØ3x9,5xØ20x53xØ6 (Spécial Zund)", "418699", 0, 0]]}, {"s": "7343", "d": "fraise en bout corps renforcé, hélices différentes - acier composite", "q": "C-TOP Z3", "r": [["Ø4x8,3x55xØ6", "334963", 0, 0], ["Ø5x10,3x55xØ6", "334964", 0, 0], ["Ø6x13x55xØ6", "334965", 0, 0]]}, {"s": "7800", "d": "fraise à surfacer, plaquettes brasées PMMA/bois", "q": "carbure Z5", "r": [["Ø25x8x43xØ8", "381188", 0, 0], ["Ø30x8x43xØ8", "381190", 0, 0]]}, {"s": "1130", "d": "forêt hélicoïdal", "q": "carbure Z2", "r": [["Ø2,5x11x43xØ2,5", "43351", 0, 0]]}, {"s": "1137-8D", "d": "forêt hélicoïdal corps renforcé", "q": "carbure Z2", "r": [["Ø2,5x20x50xØ3", "416112", 1, 0], ["Ø3,1x25x75xØ4", "416118", 1, 0], ["Ø4,2x34x100xØ6", "416129", 0, 0]]}];
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    var FAV={};try{FAV=JSON.parse(localStorage.getItem('pm-fav')||'{}')}catch(e){}
+    G.forEach(function(g){g.r.forEach(function(r){if(!(r[1] in FAV))FAV[r[1]]=!!r[2]})});
+    function estFav(r){return !!FAV[r[1]]}
+    function ligne(r,sr){
+      var m='';
+      if(r[2])m+='<span class="tag" style="margin-left:0">Surlignée</span> ';
+      if(r[3])m+='<span class="tag todo" style="margin-left:0">À commander : '+r[3]+'</span>';
+      return '<tr><td style="width:44px"><button type="button" class="fr-star" data-ref="'+esc(r[1])+'" aria-label="Favori" aria-pressed="'+estFav(r)+'" style="border:0;background:none;font-size:22px;cursor:pointer;color:'+(estFav(r)?'#e8a400':'#999')+'">'+(estFav(r)?'★':'☆')+'</button></td><td><code>'+esc(r[0])+'</code></td><td>'+esc(r[1])+'</td><td>'+(sr?esc(sr)+' ':'')+m+'</td></tr>';
+    }
+    var box=document.getElementById('fr-list'),q=document.getElementById('fr-q'),o=document.getElementById('fr-o');
+    function rendre(){
+      var f=(q.value||'').toLowerCase().trim(),out='',fav=[];
+      function ok(g,r){
+        if(o.checked&&!(estFav(r)||r[3]))return false;
+        var tete=('dixi '+g.s+' '+g.d+' '+g.q).toLowerCase();
+        return !f||tete.indexOf(f)>=0||(r[0]+' '+r[1]).toLowerCase().indexOf(f)>=0;
+      }
+      G.forEach(function(g){g.r.forEach(function(r){if(estFav(r)&&ok(g,r))fav.push([g,r])})});
+      if(fav.length)out+='<h3 class="rsub">★ Favoris ('+fav.length+')</h3><div class="scroll"><table class="t"><thead><tr><th></th><th>Dimensions</th><th>Référence</th><th>Série, sur ta feuille</th></tr></thead><tbody>'+fav.map(function(x){return ligne(x[1],'DIXI '+x[0].s+' · '+x[0].d)}).join('')+'</tbody></table></div>';
+      G.forEach(function(g){
+        var rows=g.r.filter(function(r){return ok(g,r)});
+        if(!rows.length)return;
+        out+='<h3 class="rsub">DIXI '+esc(g.s)+'</h3><p class="lede" style="margin-bottom:6px">'+esc(g.d)+' · <b>'+esc(g.q)+'</b></p><div class="scroll"><table class="t"><thead><tr><th></th><th>Dimensions</th><th>Référence</th><th>Sur ta feuille</th></tr></thead><tbody>'+rows.map(function(r){return ligne(r,'')}).join('')+'</tbody></table></div>';
+      });
+      box.innerHTML=out||'<p class="lede">Aucune fraise ne correspond.</p>';
+    }
+    box.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('.fr-star'):null;if(!b)return;
+      var ref=b.getAttribute('data-ref');FAV[ref]=!FAV[ref];
+      try{localStorage.setItem('pm-fav',JSON.stringify(FAV))}catch(err){}
+      rendre();
+    });
+    q.addEventListener('input',rendre);o.addEventListener('change',rendre);rendre();
   })();
   </script>
 </section>
@@ -577,8 +626,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p25"></script>
+<script src="js/version.js?v=p26"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p25"></script>
+<script src="js/appli.js?v=p26"></script>
 </body>
 </html>
