@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="palette-192.png">
 <link rel="apple-touch-icon" href="palette-192.png">
-<link rel="stylesheet" href="css/style.css?v=p23">
+<link rel="stylesheet" href="css/style.css?v=p24">
 </head>
 <body>
 
@@ -132,8 +132,8 @@
       {g:'À lancer',t:'SONDE_COULEUR2',d:'Suite de la sonde couleur. Regarde le parent d\u2019un objet (plan, document) et teste si on peut poser une étiquette sur un objet puis la relire. Résultat sur le Bureau.',f:['SONDE_COULEUR2.txt'],e:'Nouvelle, pas encore essayée. Document de test vide. Un seul Ctrl+Z retire les 3 rectangles.'},
       {g:'À lancer',t:'SONDE_COULEUR',d:'Cherche une commande qui LIT la couleur d\u2019un objet. Crée 3 rectangles rouge, vert, bleu sur un document de test, essaie une cinquantaine de commandes sur chacun, et recopie les exemples de Gravotech qui parlent de couleur. Résultat sur le Bureau.',f:['SONDE_COULEUR.txt'],e:'Nouvelle, pas encore essayée. Document de test vide. Un seul Ctrl+Z retire les rectangles. À poser dans ShapeScript, puis Outils Métier > Script.'},
       {g:'À lancer',t:'DECOUVERTE_COMMANDES',d:'Cherche les noms de commandes ShapeScript dans le dossier de TypeEdit (exemples, scripts, tables internes des fichiers binaires). Lecture seule : ne modifie rien, ne lance rien dans TypeEdit. Double-clic sur le .bat, résultat sur le Bureau.',f:['LANCER_DECOUVERTE_COMMANDES.bat','DECOUVERTE_COMMANDES.ps1'],e:'Nouveau, pas encore essayé. Les deux fichiers ensemble, n\u2019importe où. Renvoyer DECOUVERTE_COMMANDES_RESULTAT.txt.'},
-      {g:'En service',t:'REPERES_PERCAGE_V3',d:'Cercles de la sélection : change le diamètre, la couleur (liste déroulante) et pose le repère de centre. Fenêtre PowerShell.',f:['REPERES_PERCAGE_V3.txt','REPERES_PERCAGE_V3.ps1'],e:'Dernière version. Ctrl+Z : un par élément (le « un seul Ctrl+Z » n\u2019est pas obtenu).',i:'icone_reperes_percage.png'},
-      {g:'En service',t:'DOUBLONS_REPERAGE',d:'Repère ou supprime les objets superposés (doublons, double trait) et repère les traits aller-retour, jamais supprimés. Au lancement : R = repères (défaut), S = suppression.',f:['DOUBLONS_REPERAGE.txt'],e:'Dernière version.',i:'icone_doublons_reperage.png'},
+      {g:'En service',t:'REPERES_PERCAGE_V3',d:'Cercles de la sélection : lit leur couleur réelle, groupe par taille ET couleur, change le diamètre, la couleur (liste déroulante) et pose le repère de centre. Fenêtre PowerShell.',f:['REPERES_PERCAGE_V3.txt','REPERES_PERCAGE_V3.ps1','COULEURS_OBJETS.ps1'],e:'Nouveau (p24) : la couleur actuelle s\u2019affiche, à essayer. Besoin de COULEURS_OBJETS.ps1 dans le même dossier. Ctrl+Z : un par élément.',i:'icone_reperes_percage.png'},
+      {g:'En service',t:'DOUBLONS_REPERAGE',d:'Repère ou supprime les objets superposés (doublons, double trait) et repère les traits aller-retour, jamais supprimés. Au lancement : R = repères (défaut), S = suppression.',f:['DOUBLONS_REPERAGE.txt','COULEURS_OBJETS.ps1'],e:'Nouveau (p24) : un doublon = même forme ET même couleur, à essayer. Besoin de COULEURS_OBJETS.ps1 dans le même dossier.',i:'icone_doublons_reperage.png'},
       {g:'En service',t:'IMPORT_EPS_COULEUR',d:'Importe un EPS CorelDRAW avec ses couleurs. Remplace Fichier > Importer.',f:['IMPORT_EPS_COULEUR.txt','IMPORT_EPS_COULEUR.ps1'],e:'Correction du trait aller-retour non testée. Le réglage test « noir Corel devient violet COMP3 » (128,0,192) est resté actif.',i:'icone_import_eps_couleur.png'},
       {g:'À essayer',t:'IMPORT_EPS_PUIS_FAO',d:'Comme IMPORT_EPS_COULEUR, puis sélectionne tout et passe en FAO. Utilise IMPORT_EPS_COULEUR.ps1.',f:['IMPORT_EPS_PUIS_FAO.txt'],e:'Pas de la correction aller-retour : à essayer sur un document de test.'}
     ];
@@ -574,8 +574,8 @@ var DATA={"total": 83, "colors": [{"rgb": [255, 255, 0], "names": ["Chutes"], "n
   montrer(location.hash.slice(1),false);
 })();
 </script>
-<script src="js/version.js?v=p23"></script>
+<script src="js/version.js?v=p24"></script>
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/appli.js?v=p23"></script>
+<script src="js/appli.js?v=p24"></script>
 </body>
 </html>

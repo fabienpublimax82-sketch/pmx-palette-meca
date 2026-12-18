@@ -1,11 +1,14 @@
 ' REPERES_PERCAGE_V3 : cercles de la selection -> change le diametre, la couleur, pose le repere de centre.
 '  1. selectionne ce que tu veux (Ctrl+A possible : tout ce qui n'est pas un cercle est ignore) ;
-'  2. une fenetre (PowerShell) liste les tailles de cercles trouvees, avec pour chacune :
-'     nouveau diametre, couleur (liste deroulante) et case "repere de centre" ;
+'  2. au lancement le script LIT la couleur reelle de chaque cercle (copie dans le presse-papiers + COULEURS_OBJETS.ps1) ;
+'  2b. une fenetre (PowerShell) liste les groupes (meme taille ET meme couleur actuelle) avec pour chacun :
+'     la couleur actuelle, le nouveau diametre, la couleur (liste deroulante) et la case "repere de centre" ;
+'     si la couleur ne peut pas etre lue, les groupes sont faits par taille seule (couleur actuelle "?") ;
 '  3. un repere deja present au centre d'un cercle n'est pas repose
 '     (seulement si le repere fait partie de la selection, donc avec Ctrl+A) ;
 '  4. tout le lancement doit etre annule par UN SEUL Ctrl+Z (a verifier).
-' NECESSITE le fichier REPERES_PERCAGE_V3.ps1 dans le meme dossier ShapeScript.
+' NECESSITE REPERES_PERCAGE_V3.ps1 ET COULEURS_OBJETS.ps1 dans le meme dossier ShapeScript.
+' Garder active Visualiser > Couleur > Couleurs des contours. La couleur lue est celle du trait.
 ' Base : REPERES_PERCAGE_V2.txt (CmdRemplace dans un groupe, jamais ReplaceUndoable).
 ' Unites internes de TypeEdit : metres. Fenetre en mm.
 ' A ESSAYER d'abord sur un document de test.
@@ -13,7 +16,8 @@
 Const TOL = 0.00002
 Const TOLREP = 0.0001
 Const MAXTAILLES = 40
-Dim sep
+Dim sep, gLu
+gLu = False
 sep = Mid(FormatNumber(1.1, 1), 2, 1)
 
 Function ToDbl(s)
@@ -127,9 +131,71 @@ Function NouveauCercle(ly, cx, cy, r)
   Set NouveauCercle = z
 End Function
 
+Function Pt(x)
+  Pt = Replace(CStr(x), ",", ".")
+End Function
+
+' Remplit col(i) = "R,G,B" (ou "" si illisible) pour les n objets de la selection. col doit etre dimensionne (n).
+' 1) lecture du dessin deja dans le presse-papiers apres CopySelection (COULEURS_OBJETS.ps1), 2) sinon etiquette PMX_COL.
+Sub LireCouleurs(sel, n, col)
+  Dim fso, sh, dossier, f, i, zt, ps, ex, ts, ligne, t, v, rr
+  gLu = False
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  dossier = fso.GetSpecialFolder(2) & "\couleurs_objets"
+  If Not fso.FolderExists(dossier) Then fso.CreateFolder dossier
+  ps = GetAppRoot & "\ShapeScript\COULEURS_OBJETS.ps1"
+  If fso.FileExists(ps) Then
+    Set f = fso.CreateTextFile(dossier & "\objets.txt", True)
+    f.WriteLine "index;minX;minY;maxX;maxY"
+    For i = 0 To n - 1
+      Set zt = sel.GetZone(i)
+      f.WriteLine i & ";" & Pt(zt.GetPtMinX()) & ";" & Pt(zt.GetPtMinY()) & ";" & Pt(zt.GetPtMaxX()) & ";" & Pt(zt.GetPtMaxY())
+    Next
+    f.Close
+    If fso.FileExists(dossier & "\couleurs.txt") Then fso.DeleteFile dossier & "\couleurs.txt", True
+    CopySelection
+    Set ex = sh.Exec("powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & dossier & """")
+    rr = ex.StdOut.ReadAll()
+    If fso.FileExists(dossier & "\couleurs.txt") Then
+      Set ts = fso.OpenTextFile(dossier & "\couleurs.txt", 1, False)
+      Do While Not ts.AtEndOfStream
+        ligne = Trim(ts.ReadLine)
+        If Len(ligne) > 0 Then
+          t = Split(ligne, ";")
+          If UBound(t) >= 3 Then
+            If t(1) <> "-" Then
+              i = CLng(t(0))
+              If i >= 0 And i < n Then col(i) = t(1) & "," & t(2) & "," & t(3)
+            End If
+          End If
+        End If
+      Loop
+      ts.Close
+      gLu = True
+    End If
+  End If
+  Err.Clear
+  For i = 0 To n - 1
+    If Len(col(i)) = 0 Then
+      Set zt = sel.GetZone(i)
+      v = ""
+      v = zt.GetPropertyValue("PMX_COL")
+      If Err.Number <> 0 Then
+        Err.Clear
+        v = ""
+      End If
+      If Len(v) > 0 Then col(i) = v
+    End If
+  Next
+  Err.Clear
+End Sub
+
 Sub Main()
   Dim doc, lay, sel, n, i, j, k, zz, d, x, y
   Dim zs(), ds(), cx(), cy(), mx(), my()
+  Dim col(), cc(), tcol(), tc
   Dim nc, autres, nm
   Dim tail(), nbt(), nt, trouve, tmp, gi()
   Dim fso, sh, ps, fin, fout, f, ex, attente, txt, lignes, p
@@ -144,8 +210,15 @@ Sub Main()
     Exit Sub
   End If
 
+  ' 0. couleur reelle de chaque objet de la selection
+  ReDim col(n)
+  For i = 0 To n
+    col(i) = ""
+  Next
+  LireCouleurs sel, n, col
+
   ' 1. tri : cercles / reperes deja presents / autres (centres lus AVANT tout changement)
-  ReDim zs(n) : ReDim ds(n) : ReDim cx(n) : ReDim cy(n)
+  ReDim zs(n) : ReDim ds(n) : ReDim cx(n) : ReDim cy(n) : ReDim cc(n)
   ReDim mx(2 * n + 2) : ReDim my(2 * n + 2)
   nc = 0 : autres = 0 : nm = 0
   For i = 0 To n - 1
@@ -154,6 +227,7 @@ Sub Main()
       If EstCercle(zz, d) Then
         Set zs(nc) = zz
         ds(nc) = d
+        cc(nc) = col(i)
         cx(nc) = (zz.GetPtMinX() + zz.GetPtMaxX()) / 2
         cy(nc) = (zz.GetPtMinY() + zz.GetPtMaxY()) / 2
         nc = nc + 1
@@ -171,12 +245,12 @@ Sub Main()
   End If
 
   ' 2. tailles distinctes
-  ReDim tail(nc) : ReDim nbt(nc)
+  ReDim tail(nc) : ReDim nbt(nc) : ReDim tcol(nc)
   nt = 0
   For i = 0 To nc - 1
     trouve = False
     For k = 0 To nt - 1
-      If Abs(ds(i) - tail(k)) <= TOL Then
+      If Abs(ds(i) - tail(k)) <= TOL And cc(i) = tcol(k) Then
         nbt(k) = nbt(k) + 1
         trouve = True
         Exit For
@@ -184,19 +258,21 @@ Sub Main()
     Next
     If Not trouve Then
       tail(nt) = ds(i)
+      tcol(nt) = cc(i)
       nbt(nt) = 1
       nt = nt + 1
     End If
   Next
   If nt > MAXTAILLES Then
-    ShowValue nt & " tailles de cercles differentes dans la selection (maximum " & MAXTAILLES & "). Reduis la selection."
+    ShowValue nt & " groupes (taille + couleur) differents dans la selection (maximum " & MAXTAILLES & "). Reduis la selection."
     Exit Sub
   End If
   ' tri croissant
   For i = 0 To nt - 2
     For k = 0 To nt - 2 - i
-      If tail(k) > tail(k + 1) Then
+      If tail(k) - tail(k + 1) > TOL Or (Abs(tail(k) - tail(k + 1)) <= TOL And tcol(k) > tcol(k + 1)) Then
         tmp = tail(k) : tail(k) = tail(k + 1) : tail(k + 1) = tmp
+        tmp = tcol(k) : tcol(k) = tcol(k + 1) : tcol(k + 1) = tmp
         tmp = nbt(k) : nbt(k) = nbt(k + 1) : nbt(k + 1) = tmp
       End If
     Next
@@ -204,7 +280,7 @@ Sub Main()
   ReDim gi(nc)
   For i = 0 To nc - 1
     For k = 0 To nt - 1
-      If Abs(ds(i) - tail(k)) <= TOL Then
+      If Abs(ds(i) - tail(k)) <= TOL And cc(i) = tcol(k) Then
         gi(i) = k
         Exit For
       End If
@@ -224,7 +300,9 @@ Sub Main()
   If fso.FileExists(fout) Then fso.DeleteFile fout, True
   Set f = fso.CreateTextFile(fin, True)
   For k = 0 To nt - 1
-    f.WriteLine Mm(tail(k)) & "|" & nbt(k)
+    tc = tcol(k)
+    If Len(tc) = 0 Then tc = "-"
+    f.WriteLine Mm(tail(k)) & "|" & nbt(k) & "|" & tc
   Next
   f.Close
   Set ex = sh.Exec("powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & fin & """ """ & fout & """")
@@ -345,7 +423,8 @@ Sub Main()
   doc.EndCmd
   doc.UpdateLayers
 
-  rep = nc & " cercle(s) dans la selection (" & nt & " taille(s)), " & autres & " autre(s) objet(s) ignore(s)." & vbCrLf
+  rep = nc & " cercle(s) dans la selection (" & nt & " groupe(s)), " & autres & " autre(s) objet(s) ignore(s)." & vbCrLf
+  If Not gLu Then rep = rep & "ATTENTION : couleurs non lues (COULEURS_OBJETS.ps1 absent ou Couleurs des contours inactif), groupes par taille seule." & vbCrLf
   rep = rep & nbMod & " cercle(s) redimensionne(s), " & nbCol & " colore(s)." & vbCrLf
   If marqAuMoins Then rep = rep & nbMark & " repere(s) pose(s), " & nbSkip & " deja present(s)." & vbCrLf
   rep = rep & nbErr & " erreur(s)."

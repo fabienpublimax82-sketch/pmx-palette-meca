@@ -11,10 +11,14 @@
 '  5. UN SEUL Ctrl+Z retire tous les reperes (a verifier).
 '  Mode S : liste des groupes, puis il faut taper OUI. Chaque objet en trop est coupe (SelectZone + CutSelection),
 '  un exemplaire par groupe est garde. CutSelection ne marche pas dans un groupe : UN Ctrl+Z PAR OBJET supprime.
-'  La derniere coupe reste dans le presse-papiers. La couleur est illisible : en cas de superposition de couleurs
-'  differentes, l'objet supprime peut etre le "bon" : utiliser d'abord le mode R.
+'  La derniere coupe reste dans le presse-papiers.
 ' ATTENTION : les reperes sont des points de percage. Les retirer (Ctrl+Z) AVANT l'usinage.
-' Limites : les objets de couleurs differentes mais superposes comptent comme doublons (couleur illisible).
+' COULEUR : au lancement le script lit la couleur reelle de chaque objet (presse-papiers + COULEURS_OBJETS.ps1, a poser
+' dans le meme dossier ShapeScript ; garder active Visualiser > Couleur > Couleurs des contours). Deux objets ne sont
+' des doublons que s'ils ont la meme geometrie ET la meme couleur. Superposes mais de couleurs differentes : jamais
+' supprimes, juste comptes dans le message ("superposes, couleurs differentes"). Couleur non lisible : comparaison
+' sans la couleur, comme avant (le message le dit).
+' Limites : la couleur lue est celle du trait, pas du remplissage.
 ' Deux traits qui ne se superposent qu'en partie ne sont pas vus. Deux diagonales en croix
 ' (meme boite, meme longueur) peuvent etre signalees a tort : verifier a l'oeil.
 ' Base : REPERES_PERCAGE_V3.txt (lecture de la selection, repere, groupe annulable).
@@ -24,7 +28,8 @@
 Const TOLP = 0.00002
 Const TOLREP = 0.0001
 Const MAXLIGNES = 12
-Dim sep
+Dim sep, gLu
+gLu = False
 sep = Mid(FormatNumber(1.1, 1), 2, 1)
 
 ' 4,200 -> "4,2"  (sans zeros inutiles)
@@ -111,10 +116,80 @@ Function EstRepere(zz, x, y)
   EstRepere = True
 End Function
 
+Function Pt(x)
+  Pt = Replace(CStr(x), ",", ".")
+End Function
+
+' Remplit col(i) = "R,G,B" (ou "" si illisible) pour les n objets de la selection. col doit etre dimensionne (n).
+' 1) lecture du dessin deja dans le presse-papiers apres CopySelection (COULEURS_OBJETS.ps1), 2) sinon etiquette PMX_COL.
+Sub LireCouleurs(sel, n, col)
+  Dim fso, sh, dossier, f, i, zt, ps, ex, ts, ligne, t, v, rr
+  gLu = False
+  On Error Resume Next
+  Set fso = CreateObject("Scripting.FileSystemObject")
+  Set sh = CreateObject("WScript.Shell")
+  dossier = fso.GetSpecialFolder(2) & "\couleurs_objets"
+  If Not fso.FolderExists(dossier) Then fso.CreateFolder dossier
+  ps = GetAppRoot & "\ShapeScript\COULEURS_OBJETS.ps1"
+  If fso.FileExists(ps) Then
+    Set f = fso.CreateTextFile(dossier & "\objets.txt", True)
+    f.WriteLine "index;minX;minY;maxX;maxY"
+    For i = 0 To n - 1
+      Set zt = sel.GetZone(i)
+      f.WriteLine i & ";" & Pt(zt.GetPtMinX()) & ";" & Pt(zt.GetPtMinY()) & ";" & Pt(zt.GetPtMaxX()) & ";" & Pt(zt.GetPtMaxY())
+    Next
+    f.Close
+    If fso.FileExists(dossier & "\couleurs.txt") Then fso.DeleteFile dossier & "\couleurs.txt", True
+    CopySelection
+    Set ex = sh.Exec("powershell -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File """ & ps & """ """ & dossier & """")
+    rr = ex.StdOut.ReadAll()
+    If fso.FileExists(dossier & "\couleurs.txt") Then
+      Set ts = fso.OpenTextFile(dossier & "\couleurs.txt", 1, False)
+      Do While Not ts.AtEndOfStream
+        ligne = Trim(ts.ReadLine)
+        If Len(ligne) > 0 Then
+          t = Split(ligne, ";")
+          If UBound(t) >= 3 Then
+            If t(1) <> "-" Then
+              i = CLng(t(0))
+              If i >= 0 And i < n Then col(i) = t(1) & "," & t(2) & "," & t(3)
+            End If
+          End If
+        End If
+      Loop
+      ts.Close
+      gLu = True
+    End If
+  End If
+  Err.Clear
+  For i = 0 To n - 1
+    If Len(col(i)) = 0 Then
+      Set zt = sel.GetZone(i)
+      v = ""
+      v = zt.GetPropertyValue("PMX_COL")
+      If Err.Number <> 0 Then
+        Err.Clear
+        v = ""
+      End If
+      If Len(v) > 0 Then col(i) = v
+    End If
+  Next
+  Err.Clear
+End Sub
+
+Function NoteCouleur(nb)
+  If gLu Then
+    NoteCouleur = "Couleurs lues. " & nb & " objet(s) superpose(s) a un autre mais de couleur differente : traites comme DIFFERENTS (ni repere, ni suppression)."
+  Else
+    NoteCouleur = "ATTENTION : couleurs non lues (COULEURS_OBJETS.ps1 absent ou Couleurs des contours inactif) : comparaison sans la couleur."
+  End If
+End Function
+
 Sub Main()
   Dim doc, lay, sel, n, i, j, zz, x, y
   Dim x0(), y0(), x1(), y1(), nbcv(), lg(), grp(), nbex()
   Dim mx(), my()
+  Dim col(), cl(), supf(), nbSup
   Dim no, nm, tolL, ok, illis
   Dim ar(), nar, repAr, nbla, dg, zs(), mode, v, nbCut, zc, k, nbCmpErr, cmpTxt, ng, nextra, nbMark, nbSkip, nbErr, errTxt, existe, zm, mk, cx, cy, rep, nbl
 
@@ -130,10 +205,17 @@ Sub Main()
     Exit Sub
   End If
 
+  ' 0. couleur reelle de chaque objet de la selection
+  ReDim col(n)
+  For i = 0 To n
+    col(i) = ""
+  Next
+  LireCouleurs sel, n, col
+
   ' 1. lecture : objets utiles / reperes deja presents (rien n'est modifie ici)
   ReDim x0(n) : ReDim y0(n) : ReDim x1(n) : ReDim y1(n)
   ReDim nbcv(n) : ReDim lg(n) : ReDim grp(n) : ReDim nbex(n)
-  ReDim mx(n + 2) : ReDim my(n + 2) : ReDim zs(n) : ReDim ar(n)
+  ReDim mx(n + 2) : ReDim my(n + 2) : ReDim zs(n) : ReDim ar(n) : ReDim cl(n) : ReDim supf(n)
   no = 0 : nm = 0 : illis = 0
   For i = 0 To n - 1
     Set zz = sel.GetZone(i)
@@ -153,6 +235,8 @@ Sub Main()
         Else
           lg(no) = Perimetre(zz)
           Set zs(no) = zz
+          cl(no) = col(i)
+          supf(no) = False
           ar(no) = False
           dg = Sqr((x1(no) - x0(no)) ^ 2 + (y1(no) - y0(no)) ^ 2)
           If lg(no) >= 0 And dg > 0.0001 Then
@@ -174,7 +258,7 @@ Sub Main()
   End If
 
   ' 2. regroupement : chaque objet est compare aux objets "premiers" deja vus
-  ng = 0 : nextra = 0 : nbCmpErr = 0 : cmpTxt = ""
+  ng = 0 : nextra = 0 : nbCmpErr = 0 : cmpTxt = "" : nbSup = 0
   On Error Resume Next
   For i = 1 To no - 1
     For j = 0 To i - 1
@@ -189,6 +273,17 @@ Sub Main()
           tolL = 0.001 * lg(j)
           If tolL < TOLP Then tolL = TOLP
           If lg(i) >= 0 And lg(j) >= 0 Then ok = (Abs(lg(i) - lg(j)) <= tolL)
+        End If
+        If ok Then
+          If Len(cl(i)) > 0 And Len(cl(j)) > 0 Then
+            If cl(i) <> cl(j) Then
+              ok = False
+              If Not supf(i) Then
+                supf(i) = True
+                nbSup = nbSup + 1
+              End If
+            End If
+          End If
         End If
         If Err.Number <> 0 Then
           nbCmpErr = nbCmpErr + 1
@@ -222,6 +317,7 @@ Sub Main()
   Next
   If ng = 0 And nar = 0 Then
     rep = "Aucun doublon dans la selection : " & no & " objet(s) compare(s), " & nm & " repere(s) ignore(s), " & illis & " illisible(s)."
+    rep = rep & vbCrLf & NoteCouleur(nbSup)
     If nbCmpErr > 0 Then rep = rep & vbCrLf & nbCmpErr & " comparaison(s) en erreur : " & cmpTxt
     ShowValue rep
     Exit Sub
@@ -229,7 +325,7 @@ Sub Main()
 
   ' 3a. mode S : liste, confirmation, puis coupe des objets en trop (hors groupe : CutSelection plante dans BeginCmd)
   If mode = "S" And ng = 0 Then
-    ShowValue nar & " trait(s) aller-retour (jamais supprimes par le script) :" & vbCrLf & repAr & "Pas de doublon a supprimer."
+    ShowValue nar & " trait(s) aller-retour (jamais supprimes par le script) :" & vbCrLf & repAr & "Pas de doublon a supprimer." & vbCrLf & NoteCouleur(nbSup)
     Exit Sub
   End If
   If mode = "S" Then
@@ -244,7 +340,7 @@ Sub Main()
     Next
     If ng > nbl Then rep = rep & "... et " & (ng - nbl) & " autre(s) groupe(s)." & vbCrLf
     If nar > 0 Then rep = rep & nar & " trait(s) aller-retour, NON supprimes :" & vbCrLf & repAr
-    ShowValue ng & " groupe(s) de doublons, " & nextra & " objet(s) en trop (un exemplaire garde par groupe)." & vbCrLf & rep
+    ShowValue ng & " groupe(s) de doublons, " & nextra & " objet(s) en trop (un exemplaire garde par groupe)." & vbCrLf & rep & NoteCouleur(nbSup)
     v = InputScriptBox("Taper OUI pour SUPPRIMER les " & nextra & " objets en trop (un Ctrl+Z par objet). Autre texte = annuler.", "NON")
     If UCase(Trim(v)) <> "OUI" Then
       ShowValue "Annule : rien n'a ete supprime."
@@ -375,6 +471,7 @@ Sub Main()
   rep = rep & nbMark & " repere(s) pose(s), " & nbSkip & " deja present(s), " & nbErr & " erreur(s)."
   If Len(errTxt) > 0 Then rep = rep & vbCrLf & "Premiere erreur : " & errTxt
   If nbCmpErr > 0 Then rep = rep & vbCrLf & nbCmpErr & " comparaison(s) en erreur : " & cmpTxt
+  rep = rep & vbCrLf & NoteCouleur(nbSup)
   rep = rep & vbCrLf & "Rien n'a ete supprime ni recolore. Un seul Ctrl+Z retire les reperes : le faire avant l'usinage."
   ShowValue rep
 End Sub

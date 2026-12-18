@@ -1,6 +1,6 @@
 # Fenetre de saisie de REPERES_PERCAGE_V3.txt : une ligne par taille de cercle
 # -> nouveau diametre, couleur (liste deroulante avec apercu), repere de centre (case a cocher).
-# Entree : fichier de tailles ("diametre|nombre" par ligne). Sortie : une ligne par taille
+# Entree : fichier de groupes ("diametre|nombre|r,v,b" par ligne, r,v,b = couleur actuelle lue, "-" si inconnue). Sortie : une ligne par taille
 # "diametre|r|v|b|repere" (r,v,b vides = couleur inchangee), puis "OK".
 param([string]$fichierIn, [string]$fichierOut)
 Add-Type -AssemblyName System.Windows.Forms
@@ -46,7 +46,7 @@ $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
 $form.MinimizeBox = $false
 $hPanel = [Math]::Min(34 * $nt + 10, 520)
-$form.ClientSize = New-Object System.Drawing.Size(740, ($hPanel + 110))
+$form.ClientSize = New-Object System.Drawing.Size(880, ($hPanel + 110))
 
 function NouveauLabel($texte, $x, $y, $w) {
   $l = New-Object System.Windows.Forms.Label
@@ -57,14 +57,15 @@ function NouveauLabel($texte, $x, $y, $w) {
 }
 
 # en-tetes
-$form.Controls.Add((NouveauLabel 'Taille actuelle' 10 10 190))
-$form.Controls.Add((NouveauLabel 'Nouveau D (mm)' 210 10 100))
-$form.Controls.Add((NouveauLabel 'Couleur' 320 10 100))
-$form.Controls.Add((NouveauLabel 'Repere' 625 10 80))
+$form.Controls.Add((NouveauLabel 'Taille actuelle' 10 10 170))
+$form.Controls.Add((NouveauLabel 'Couleur actuelle' 185 10 120))
+$form.Controls.Add((NouveauLabel 'Nouveau D (mm)' 320 10 100))
+$form.Controls.Add((NouveauLabel 'Nouvelle couleur' 430 10 130))
+$form.Controls.Add((NouveauLabel 'Repere' 770 10 80))
 
 $panel = New-Object System.Windows.Forms.Panel
 $panel.Location = New-Object System.Drawing.Point(0, 36)
-$panel.Size = New-Object System.Drawing.Size(740, $hPanel)
+$panel.Size = New-Object System.Drawing.Size(880, $hPanel)
 $panel.AutoScroll = $true
 $form.Controls.Add($panel)
 
@@ -102,39 +103,53 @@ for ($i = 0; $i -lt $nt; $i++) {
   $p = $lignes[$i].Split('|')
   $y = 5 + 34 * $i
 
-  $lab = NouveauLabel ('{0} mm   ({1} cercle(s))' -f $p[0], $p[1]) 10 ($y + 4) 195
+  $lab = NouveauLabel ('{0} mm  ({1})' -f $p[0], $p[1]) 10 ($y + 4) 170
+
+  $cur = $null
+  if ($p.Count -ge 3 -and $p[2] -match '^(\d+),(\d+),(\d+)$') { $cur = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3]) }
+  $cpn = New-Object System.Windows.Forms.Panel
+  $cpn.Location = New-Object System.Drawing.Point(185, ($y + 2))
+  $cpn.Size = New-Object System.Drawing.Size(26, 26)
+  $cpn.BorderStyle = 'FixedSingle'
+  $clb = NouveauLabel '?' 216 ($y + 4) 95
+  if ($cur) {
+    $cpn.BackColor = [System.Drawing.Color]::FromArgb($cur[0], $cur[1], $cur[2])
+    $clb.Text = ('{0},{1},{2}' -f $cur[0], $cur[1], $cur[2])
+  } else {
+    $cpn.BackColor = [System.Drawing.SystemColors]::Control
+  }
 
   $tb = New-Object System.Windows.Forms.TextBox
   $tb.Text = $p[0]
-  $tb.Location = New-Object System.Drawing.Point(210, ($y + 2))
+  $tb.Location = New-Object System.Drawing.Point(320, ($y + 2))
   $tb.Size = New-Object System.Drawing.Size(95, 26)
 
   $cb = New-Object System.Windows.Forms.ComboBox
   $cb.DropDownStyle = 'DropDownList'
-  $cb.Location = New-Object System.Drawing.Point(320, ($y + 2))
+  $cb.Location = New-Object System.Drawing.Point(430, ($y + 2))
   $cb.Size = New-Object System.Drawing.Size(190, 26)
   foreach ($nom in $pal.Keys) { [void]$cb.Items.Add($nom) }
 
   $pnl = New-Object System.Windows.Forms.Panel
-  $pnl.Location = New-Object System.Drawing.Point(520, ($y + 2))
+  $pnl.Location = New-Object System.Drawing.Point(630, ($y + 2))
   $pnl.Size = New-Object System.Drawing.Size(30, 26)
   $pnl.BorderStyle = 'FixedSingle'
   $pnl.BackColor = [System.Drawing.SystemColors]::Control
   $pnl.Tag = $null
 
-  $lbl = NouveauLabel '' 558 ($y + 4) 70
+  $lbl = NouveauLabel '' 662 ($y + 4) 100
 
   $chk = New-Object System.Windows.Forms.CheckBox
   $chk.Text = 'repere'
   $chk.Checked = $false
-  $chk.Location = New-Object System.Drawing.Point(630, ($y + 2))
+  $chk.Location = New-Object System.Drawing.Point(770, ($y + 2))
   $chk.Size = New-Object System.Drawing.Size(90, 26)
 
   $cb.Tag = @{ Pnl = $pnl; Lbl = $lbl }
   $cb.SelectedIndex = 0
   $cb.Add_SelectedIndexChanged($onCombo)
 
-  $panel.Controls.AddRange(@($lab, $tb, $cb, $pnl, $lbl, $chk))
+  $panel.Controls.AddRange(@($lab, $cpn, $clb, $tb, $cb, $pnl, $lbl, $chk))
   $rows += [pscustomobject]@{ Tb = $tb; Pnl = $pnl; Chk = $chk }
 }
 
@@ -151,7 +166,7 @@ $form.Controls.Add($all)
 
 $btnOk = New-Object System.Windows.Forms.Button
 $btnOk.Text = 'OK'
-$btnOk.Location = New-Object System.Drawing.Point(520, $yb)
+$btnOk.Location = New-Object System.Drawing.Point(660, $yb)
 $btnOk.Size = New-Object System.Drawing.Size(90, 32)
 $btnOk.Add_Click({
   $res = New-Object System.Collections.Generic.List[string]
@@ -178,7 +193,7 @@ $form.AcceptButton = $btnOk
 
 $btnAn = New-Object System.Windows.Forms.Button
 $btnAn.Text = 'Annuler'
-$btnAn.Location = New-Object System.Drawing.Point(620, $yb)
+$btnAn.Location = New-Object System.Drawing.Point(760, $yb)
 $btnAn.Size = New-Object System.Drawing.Size(100, 32)
 $btnAn.DialogResult = 'Cancel'
 $form.Controls.Add($btnAn)
